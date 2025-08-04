@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการข้อมูลสัญญา</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/styles/style.css" rel="stylesheet">
+    <style>
+        body {
+        margin: 0;
+        font-family: 'Kanit', sans-serif;
+        background-color: #f8f9fa;
+      }
+      header {
+      background: linear-gradient(135deg, #001f4d 0%, #003875 50%, #001f4d 100%); /* navyblue gradient */
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+      header img {
+      height: 40px;
+    }
+
+    nav a {
+      color: white;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 0.5rem;
+      max-width: 100%;
+      margin: auto;
+      text-align: center;
+    }
+    
+    .table-responsive {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    
+    .table th, .table td {
+      white-space: nowrap;
+      vertical-align: middle;
+      font-size: 0.85rem;
+      padding: 0.5rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    /* Mobile responsive improvements */
+    @media (max-width: 768px) {
+      .d-flex {
+        flex-direction: column !important;
+        gap: 0.5rem;
+      }
+      
+      .d-flex .btn {
+        width: 100%;
+        margin: 0.2rem 0;
+      }
+      
+      .table th, .table td {
+        font-size: 0.7rem !important;
+        padding: 0.25rem !important;
+        min-width: 50px;
+      }
+      
+      .table-responsive {
+        font-size: 0.7rem;
+      }
+      
+      .modal-xl {
+        max-width: calc(100% - 1rem) !important;
+      }
+      
+      .form-group {
+        margin-bottom: 1rem;
+      }
+      
+      .row .col-md-6, .row .col-md-4, .row .col-md-3 {
+        margin-bottom: 0.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .table th, .table td {
+        font-size: 0.65rem !important;
+        padding: 0.15rem !important;
+      }
+      
+      .btn {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.5rem;
+      }
+      
+      h2 {
+        font-size: 1.2rem;
+      }
+    }
+    
+    .table th:nth-child(1), .table td:nth-child(1) { max-width: 100px; min-width: 80px; } /* รหัสลูกค้า */
+    .table th:nth-child(2), .table td:nth-child(2) { max-width: 150px; min-width: 120px; } /* ลูกค้า */
+    .table th:nth-child(3), .table td:nth-child(3) { max-width: 120px; min-width: 100px; } /* เลขที่สัญญา */
+    .table th:nth-child(4), .table td:nth-child(4) { max-width: 100px; min-width: 80px; } /* ประเภทสัญญา */
+    .table th:nth-child(5), .table td:nth-child(5) { max-width: 200px; min-width: 150px; } /* ที่อยู่ */
+    .table th:nth-child(6), .table td:nth-child(6) { max-width: 120px; min-width: 100px; } /* เลขประจำตัวผู้เสียภาษี */
+    .table th:nth-child(7), .table td:nth-child(7) { max-width: 120px; min-width: 100px; } /* ผู้ติดต่อ */
+    .table th:nth-child(8), .table td:nth-child(8) { max-width: 100px; min-width: 80px; } /* เบอร์โทร */
+    .table th:nth-child(9), .table td:nth-child(9) { max-width: 100px; min-width: 80px; } /* วันที่เริ่ม */
+    .table th:nth-child(10), .table td:nth-child(10) { max-width: 100px; min-width: 80px; } /* วันที่สิ้นสุด */
+    .table th:nth-child(11), .table td:nth-child(11) { max-width: 100px; min-width: 80px; } /* สัญญาคงเหลือ */
+    .table th:nth-child(12), .table td:nth-child(12) { max-width: 150px; min-width: 120px; } /* หมายเหตุ */
+    .table th:nth-child(13), .table td:nth-child(13) { max-width: 120px; min-width: 100px; } /* จัดการ */
+    
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+
+    .quick-links {
+      margin-top: 1rem;
+    }
+
+    .quick-links a {
+      display: inline-block;
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .quick-links a:hover {
+      background-color: #0056b3;
+    }
+
+    .action-section {
+      margin: 2rem auto;
+    }
+
+    .action-section label {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-section select,
+    .action-section button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1rem;
+      text-align: center;
+      background-color: #e9e9e9;
+      font-size: 0.9rem;
+    }
+
+    /* Button styling for management actions */
+    .btn-edit {
+      background-color: #ffc107;
+      color: #212529;
+      border: 1px solid #ffc107;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      margin-right: 0.25rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    
+    .btn-edit:hover {
+      background-color: #e0a800;
+      border-color: #d39e00;
+    }
+    
+    .btn-delete {
+      background-color: #dc3545;
+      color: white;
+      border: 1px solid #dc3545;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    
+    .btn-delete:hover {
+      background-color: #c82333;
+      border-color: #bd2130;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <img src="/images/ktpan-logo-white.png" alt="KTPAN Logo" />
+      
+    </div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/golfcart">Golfcart</a>
+      <a href="/battery">Battery</a>
+      <a href="/charger">Charger</a>
+      <a href="/location">Location</a>
+      <a href="/contract">Contract</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'Admin') { %>
+          <a href="/users">@USER</a>
+        <% } %>
+        <span style="color: white; margin-left: 20px;"> 😎 <%= user.username %></span>
+        <a href="/logout" style="margin-left: 10px; color: #fcf802;">Logout</a>
+      <% } else { %>
+        <a href="/login" style="margin-left: 20px;">เข้าสู่ระบบ</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>ข้อมูลสัญญา📜</h2>
+      <div>
+        <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        <button class="btn btn-success me-2" onclick="handleImport()">➕ Import</button>
+        <% } else { %>
+        <button class="btn btn-success me-2" onclick="handleImport()" disabled title="คุณไม่มีสิทธิ์ในการ Import ข้อมูล">➕ Import</button>
+        <% } %>
+        <button class="btn btn-info me-2" onclick="handleExport()">⬇️ Export</button>
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addContractModal">
+            <i class="fas fa-plus"></i>➕️เพิ่มสัญญาใหม่
+        </button>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- ส่วนค้นหาและกรองข้อมูล -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="text" class="form-control" id="searchInput" placeholder="ค้นหาข้อมูลสัญญา..." onkeyup="searchTable()">
+                <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">
+                    <i class="fas fa-times"></i> ล้าง
+                </button>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="contractTypeFilter" onchange="searchTable()">
+                <option value="">ทุกประเภทสัญญา</option>
+                <option value="เช่า">เช่า</option>
+                <option value="สัมปทาน">สัมปทาน</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="contractStatusFilter" onchange="searchTable()">
+                <option value="">ทุกสถานะ</option>
+                <option value="active">ใช้งาน</option>
+                <option value="expired">หมดอายุ</option>
+                <option value="expiring">ใกล้หมดอายุ</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th style="width: 60px;">ลำดับ</th>
+            <th>รหัสลูกค้า</th>
+                        <th>ลูกค้า</th>
+                        <th>เลขที่สัญญา</th>
+                        <th>ประเภทสัญญา</th>
+                        <th>ที่อยู่</th>
+                        <th>เลขประจำตัวผู้เสียภาษี</th>
+                        <th>ผู้ติดต่อ</th>
+                        <th>เบอร์โทร</th>
+                        <th>วันที่เริ่ม</th>
+                        <th>วันที่สิ้นสุด</th>
+                        <th>สัญญาคงเหลือ (เดือน)</th>
+                        <th>หมายเหตุ</th>
+            <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+              <th>จัดการ</th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody id="contractTableBody">
+          <!-- ข้อมูลจะถูกโหลดด้วย JavaScript -->
+        </tbody>
+      </table>
+      <!-- Loading Indicator -->
+      <div id="loadingIndicator" class="text-center py-3" style="display: none;">
+          <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">กำลังโหลด...</span>
+          </div>
+          <div class="mt-2">กำลังโหลดข้อมูล...</div>
+      </div>
+    </div>
+  </div>
+
+
+    <!-- Add Contract Modal -->
+    <div class="modal fade" id="addContractModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">เพิ่มสัญญาใหม่</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addContractForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addรหัสลูกค้า" class="form-label">รหัสลูกค้า</label>
+                                    <input type="text" class="form-control" id="addรหัสลูกค้า" name="รหัสลูกค้า">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addลูกค้า" class="form-label">ลูกค้า</label>
+                                    <input type="text" class="form-control" id="addลูกค้า" name="ลูกค้า">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addประเภทสัญญา" class="form-label">ประเภทสัญญา</label>
+                                    <select class="form-control" id="addประเภทสัญญา" name="ประเภทสัญญา" onchange="generateContractNumber()">
+                                        <option value="">เลือกประเภทสัญญา</option>
+                                        <option value="เช่า">เช่า</option>
+                                        <option value="สัมปทาน">สัมปทาน</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addเลขที่สัญญา" class="form-label">เลขที่สัญญา</label>
+                                    <input type="text" class="form-control" id="addเลขที่สัญญา" name="เลขที่สัญญา" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="addเลขประจำตัวผู้เสียภาษี" class="form-label">เลขประจำตัวผู้เสียภาษี</label>
+                            <input type="text" class="form-control" id="addเลขประจำตัวผู้เสียภาษี" name="เลขประจำตัวผู้เสียภาษี">
+                        </div>
+                        <div class="form-group">
+                            <label for="addที่อยู่" class="form-label">ที่อยู่</label>
+                            <textarea class="form-control" id="addที่อยู่" name="ที่อยู่" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addผู้ติดต่อ" class="form-label">ผู้ติดต่อ</label>
+                                    <input type="text" class="form-control" id="addผู้ติดต่อ" name="ผู้ติดต่อ">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addเบอร์โทร" class="form-label">เบอร์โทร</label>
+                                    <input type="text" class="form-control" id="addเบอร์โทร" name="เบอร์โทร">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addวันที่เริ่ม" class="form-label">วันที่เริ่ม</label>
+                                    <input type="date" class="form-control" id="addวันที่เริ่ม" name="วันที่เริ่ม">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addวันที่สิ้นสุด" class="form-label">วันที่สิ้นสุด</label>
+                                    <input type="date" class="form-control" id="addวันที่สิ้นสุด" name="วันที่สิ้นสุด">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addหมายเหตุ" class="form-label">หมายเหตุ</label>
+                            <textarea class="form-control" id="addหมายเหตุ" name="หมายเหตุ" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="addContract()">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Contract Modal -->
+    <div class="modal fade" id="editContractModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">แก้ไขข้อมูลสัญญา</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editContractForm">
+                        <input type="hidden" id="editContractId" name="id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editรหัสลูกค้า" class="form-label">รหัสลูกค้า</label>
+                                    <input type="text" class="form-control" id="editรหัสลูกค้า" name="รหัสลูกค้า">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editลูกค้า" class="form-label">ลูกค้า</label>
+                                    <input type="text" class="form-control" id="editลูกค้า" name="ลูกค้า">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editประเภทสัญญา" class="form-label">ประเภทสัญญา</label>
+                                    <select class="form-control" id="editประเภทสัญญา" name="ประเภทสัญญา" onchange="generateEditContractNumber()">
+                                        <option value="">เลือกประเภทสัญญา</option>
+                                        <option value="เช่า">เช่า</option>
+                                        <option value="สัมปทาน">สัมปทาน</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editเลขที่สัญญา" class="form-label">เลขที่สัญญา</label>
+                                    <input type="text" class="form-control" id="editเลขที่สัญญา" name="เลขที่สัญญา" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editเลขประจำตัวผู้เสียภาษี" class="form-label">เลขประจำตัวผู้เสียภาษี</label>
+                            <input type="text" class="form-control" id="editเลขประจำตัวผู้เสียภาษี" name="เลขประจำตัวผู้เสียภาษี">
+                        </div>
+                        <div class="form-group">
+                            <label for="editที่อยู่" class="form-label">ที่อยู่</label>
+                            <textarea class="form-control" id="editที่อยู่" name="ที่อยู่" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editผู้ติดต่อ" class="form-label">ผู้ติดต่อ</label>
+                                    <input type="text" class="form-control" id="editผู้ติดต่อ" name="ผู้ติดต่อ">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editเบอร์โทร" class="form-label">เบอร์โทร</label>
+                                    <input type="text" class="form-control" id="editเบอร์โทร" name="เบอร์โทร">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editวันที่เริ่ม" class="form-label">วันที่เริ่ม</label>
+                                    <input type="date" class="form-control" id="editวันที่เริ่ม" name="วันที่เริ่ม">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editวันที่สิ้นสุด" class="form-label">วันที่สิ้นสุด</label>
+                                    <input type="date" class="form-control" id="editวันที่สิ้นสุด" name="วันที่สิ้นสุด">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="editหมายเหตุ" class="form-label">หมายเหตุ</label>
+                            <textarea class="form-control" id="editหมายเหตุ" name="หมายเหตุ" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="updateContract()">บันทึกการแก้ไข</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script>
+
+
+        // ฟังก์ชันเพิ่มสัญญาใหม่
+        async function addContract() {
+            const form = document.getElementById('addContractForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/contract', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('เพิ่มข้อมูลเรียบร้อย');
+                    form.reset();
+                    bootstrap.Modal.getInstance(document.getElementById('addContractModal')).hide();
+                    loadContracts();
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + result.error);
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                alert('เกิดข้อผิดพลาดในการเพิ่มข้อมูล');
+            }
+        }
+
+        // ฟังก์ชันแก้ไขสัญญา
+        async function editContract(id) {
+            try {
+                const response = await fetch(`/api/contract/${id}`);
+                const contract = await response.json();
+                
+                if (response.ok) {
+                    // เติมข้อมูลในฟอร์มแก้ไข
+                    document.getElementById('editContractId').value = contract.id;
+                    document.getElementById('editรหัสลูกค้า').value = contract.รหัสลูกค้า || '';
+                    document.getElementById('editลูกค้า').value = contract.ลูกค้า || '';
+                    document.getElementById('editประเภทสัญญา').value = contract.ประเภทสัญญา || '';
+                    document.getElementById('editเลขที่สัญญา').value = contract.เลขที่สัญญา || '';
+                    document.getElementById('editที่อยู่').value = contract.ที่อยู่ || '';
+                    document.getElementById('editเลขประจำตัวผู้เสียภาษี').value = contract.เลขประจำตัวผู้เสียภาษี || '';
+                    document.getElementById('editผู้ติดต่อ').value = contract.ผู้ติดต่อ || '';
+                    document.getElementById('editเบอร์โทร').value = contract.เบอร์โทร || '';
+                    document.getElementById('editวันที่เริ่ม').value = contract.วันที่เริ่ม || '';
+                    document.getElementById('editวันที่สิ้นสุด').value = contract.วันที่สิ้นสุด || '';
+                    document.getElementById('editหมายเหตุ').value = contract.หมายเหตุ || '';
+                    
+                    // แสดง modal
+                    new bootstrap.Modal(document.getElementById('editContractModal')).show();
+                } else {
+                    alert('ไม่พบข้อมูลที่ต้องการแก้ไข');
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                alert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+            }
+        }
+
+        // ฟังก์ชันอัปเดตสัญญา
+        async function updateContract() {
+            const form = document.getElementById('editContractForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            const id = data.id;
+            
+            try {
+                const response = await fetch(`/api/contract/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('อัปเดตข้อมูลเรียบร้อย');
+                    bootstrap.Modal.getInstance(document.getElementById('editContractModal')).hide();
+                    loadContracts();
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + result.error);
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                alert('เกิดข้อผิดพลาดในการอัปเดตข้อมูล');
+            }
+        }
+
+        // ฟังก์ชันลบสัญญา
+        async function deleteContract(id) {
+            if (confirm('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?')) {
+                try {
+                    const response = await fetch(`/api/contract/${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        alert('ลบข้อมูลเรียบร้อย');
+                        loadContracts();
+                    } else {
+                        alert('เกิดข้อผิดพลาด: ' + result.error);
+                    }
+                } catch (error) {
+                    console.error('เกิดข้อผิดพลาด:', error);
+                    alert('เกิดข้อผิดพลาดในการลบข้อมูล');
+                }
+            }
+        }
+
+        // ฟังก์ชันสร้างเลขที่สัญญาอัตโนมัติสำหรับฟอร์มเพิ่มใหม่
+        async function generateContractNumber() {
+            const contractType = document.getElementById('addประเภทสัญญา').value;
+            if (!contractType) {
+                document.getElementById('addเลขที่สัญญา').value = '';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/contract/generate-number', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ contractType })
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    document.getElementById('addเลขที่สัญญา').value = result.contractNumber;
+                } else {
+                    console.error('เกิดข้อผิดพลาดในการสร้างเลขที่สัญญา:', result.error);
+                    // แสดงเลขที่สัญญาชั่วคราวตามรูปแบบ
+                    const year = new Date().getFullYear();
+                    const prefix = contractType === 'เช่า' ? 'R' : 'S';
+                    document.getElementById('addเลขที่สัญญา').value = `${prefix}${year}/XX`;
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                // แสดงเลขที่สัญญาชั่วคราวตามรูปแบบ
+                const year = new Date().getFullYear();
+                const prefix = contractType === 'เช่า' ? 'R' : 'S';
+                document.getElementById('addเลขที่สัญญา').value = `${prefix}${year}/XX`;
+            }
+        }
+        
+        // ฟังก์ชันสร้างเลขที่สัญญาอัตโนมัติสำหรับฟอร์มแก้ไข
+        async function generateEditContractNumber() {
+            const contractType = document.getElementById('editประเภทสัญญา').value;
+            if (!contractType) {
+                document.getElementById('editเลขที่สัญญา').value = '';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/contract/generate-number', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ contractType })
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    document.getElementById('editเลขที่สัญญา').value = result.contractNumber;
+                } else {
+                    console.error('เกิดข้อผิดพลาดในการสร้างเลขที่สัญญา:', result.error);
+                    // แสดงเลขที่สัญญาชั่วคราวตามรูปแบบ
+                    const year = new Date().getFullYear();
+                    const prefix = contractType === 'เช่า' ? 'R' : 'S';
+                    document.getElementById('editเลขที่สัญญา').value = `${prefix}${year}/XX`;
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                // แสดงเลขที่สัญญาชั่วคราวตามรูปแบบ
+                const year = new Date().getFullYear();
+                const prefix = contractType === 'เช่า' ? 'R' : 'S';
+                document.getElementById('editเลขที่สัญญา').value = `${prefix}${year}/XX`;
+            }
+        }
+        
+        // ฟังก์ชันคำนวณสัญญาคงเหลือ (เดือน)
+        function calculateRemainingMonths(startDate, endDate) {
+            if (!startDate || !endDate) return '-';
+            
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const now = new Date();
+            
+            // ถ้าสัญญาหมดอายุแล้ว
+            if (now > end) return '0';
+            
+            // คำนวณจำนวนเดือนระหว่างวันที่ปัจจุบันกับวันที่สิ้นสุด
+            const yearDiff = end.getFullYear() - now.getFullYear();
+            const monthDiff = end.getMonth() - now.getMonth();
+            const dayDiff = end.getDate() - now.getDate();
+            
+            let totalMonths = yearDiff * 12 + monthDiff;
+            
+            // ถ้าวันที่สิ้นสุดยังไม่ถึงในเดือนนั้น ให้ลบ 1 เดือน
+            if (dayDiff < 0) {
+                totalMonths -= 1;
+            }
+            
+            return Math.max(0, totalMonths).toString();
+        }
+
+        // ฟังก์ชัน Export ข้อมูล
+        function handleExport() {
+            const now = new Date();
+            const timestamp = now.getFullYear() + 
+                              String(now.getMonth() + 1).padStart(2, '0') + 
+                              String(now.getDate()).padStart(2, '0') + '_' +
+                              String(now.getHours()).padStart(2, '0') + 
+                              String(now.getMinutes()).padStart(2, '0') + 
+                              String(now.getSeconds()).padStart(2, '0');
+            
+            const filename = `contract_${timestamp}.csv`;
+            window.location.href = `/export/contract?filename=${encodeURIComponent(filename)}`;
+        }
+
+        // ฟังก์ชัน Import ข้อมูล
+        function handleImport() {
+            if (userRole !== 'Admin' && userRole !== 'Officer') {
+                alert('คุณไม่มีสิทธิ์ในการ Import ข้อมูล');
+                return;
+            }
+            
+            alert('ฟีเจอร์ Import จะพัฒนาในอนาคต');
+        }
+
+        // ตัวแปรสำหรับสิทธิ์ผู้ใช้
+        const userRole = '<%= user.role %>';
+        
+        // ตัวแปรสำหรับ Infinite Scrolling
+        let currentPage = 1;
+        let isLoading = false;
+        let hasMoreData = true;
+        let currentSearch = '';
+        let currentStatus = '';
+        const limit = 20;
+
+        // ฟังก์ชันคำนวณสัญญาคงเหลือ
+        function calculateRemainingMonths(startDate, endDate) {
+            if (!endDate) return 0;
+            
+            const today = new Date();
+            const end = new Date(endDate);
+            
+            if (end < today) return 0; // หมดอายุแล้ว
+            
+            const diffTime = end - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const diffMonths = Math.ceil(diffDays / 30);
+            
+            return diffMonths;
+        }
+
+        // ฟังก์ชันโหลดข้อมูลสัญญา
+        async function loadContracts(page = 1, search = '', status = '', append = false) {
+            if (isLoading) return;
+            
+            isLoading = true;
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            if (loadingIndicator) loadingIndicator.style.display = 'block';
+            
+            try {
+                const params = new URLSearchParams({
+                    page: page,
+                    limit: limit
+                });
+                
+                if (search) params.append('search', search);
+                if (status) params.append('status', status);
+                
+                const response = await fetch(`/api/contract?${params}`);
+                if (!response.ok) throw new Error('Failed to fetch data');
+                
+                const data = await response.json();
+                const tableBody = document.getElementById('contractTableBody');
+                
+                if (!append) {
+                    tableBody.innerHTML = '';
+                }
+                
+                if (data.contracts && data.contracts.length > 0) {
+                    data.contracts.forEach((contract, index) => {
+                        const row = document.createElement('tr');
+                        
+                        // คำนวณสัญญาคงเหลือ
+                        const remainingMonths = calculateRemainingMonths(contract.วันที่เริ่ม, contract.วันที่สิ้นสุด);
+                        
+                        row.innerHTML = `
+                            <td title="ลำดับที่ ${(page - 1) * limit + index + 1}">${(page - 1) * limit + index + 1}</td>
+                            <td title="${contract.รหัสลูกค้า || ''}">${contract.รหัสลูกค้า || ''}</td>
+                            <td title="${contract.ลูกค้า || ''}">${contract.ลูกค้า || ''}</td>
+                            <td title="${contract.เลขที่สัญญา || ''}">${contract.เลขที่สัญญา || ''}</td>
+                            <td title="${contract.ประเภทสัญญา || ''}">${contract.ประเภทสัญญา || ''}</td>
+                            <td title="${contract.ที่อยู่ || ''}">${contract.ที่อยู่ || ''}</td>
+                            <td title="${contract.เลขประจำตัวผู้เสียภาษี || ''}">${contract.เลขประจำตัวผู้เสียภาษี || ''}</td>
+                            <td title="${contract.ผู้ติดต่อ || ''}">${contract.ผู้ติดต่อ || ''}</td>
+                            <td title="${contract.เบอร์โทร || ''}">${contract.เบอร์โทร || ''}</td>
+                            <td title="${contract.วันที่เริ่ม || ''}">${contract.วันที่เริ่ม || ''}</td>
+                            <td title="${contract.วันที่สิ้นสุด || ''}">${contract.วันที่สิ้นสุด || ''}</td>
+                            <td title="${remainingMonths}">${remainingMonths}</td>
+                            <td title="${contract.หมายเหตุ || ''}">${contract.หมายเหตุ || ''}</td>
+                            ${userRole === 'Officer' || userRole === 'Admin' ? `
+                                <td>
+                                    <button class="btn-edit" onclick="editContract(${contract.id})">
+                                        แก้ไข
+                                    </button>
+                                    ${userRole === 'Admin' ? `<button class="btn-delete" onclick="deleteContract(${contract.id})">ลบ</button>` : ''}
+                                </td>
+                            ` : ''}
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                } else {
+                    if (!append) {
+                        const colCount = userRole === 'Officer' || userRole === 'Admin' ? 14 : 13;
+                        tableBody.innerHTML = `<tr><td colspan="${colCount}" class="text-center">ไม่มีข้อมูลสัญญา</td></tr>`;
+                    }
+                }
+                
+                hasMoreData = data.contracts.length === limit;
+                
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการโหลดข้อมูล:', error);
+                const tableBody = document.getElementById('contractTableBody');
+                if (!append) {
+                    const colCount = userRole === 'Officer' || userRole === 'Admin' ? 14 : 13;
+                    tableBody.innerHTML = `<tr><td colspan="${colCount}" class="text-center text-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>`;
+                }
+            } finally {
+                isLoading = false;
+                if (loadingIndicator) loadingIndicator.style.display = 'none';
+            }
+        }
+
+
+
+        // ตัวแปรสำหรับ debouncing และ caching
+        let searchTimeout;
+        let contractCache = new Map();
+        let searchCache = new Map();
+        let lastSearchQuery = '';
+        let isSearching = false;
+
+        // ฟังก์ชันค้นหาและกรองข้อมูลแบบ debouncing
+        function searchTable() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                performSearch();
+            }, 300); // รอ 300ms หลังจากผู้ใช้หยุดพิมพ์
+        }
+
+        function performSearch() {
+            if (isSearching) return;
+            
+            const searchInput = document.getElementById('searchInput').value.trim();
+            const contractTypeFilter = document.getElementById('contractTypeFilter').value;
+            const contractStatusFilter = document.getElementById('contractStatusFilter').value;
+            
+            const searchKey = `${searchInput}_${contractTypeFilter}_${contractStatusFilter}`;
+            
+            // ตรวจสอบ cache ก่อน
+            if (searchCache.has(searchKey)) {
+                displaySearchResults(searchCache.get(searchKey));
+                return;
+            }
+            
+            isSearching = true;
+            currentSearch = searchInput;
+            currentStatus = contractTypeFilter;
+            currentPage = 1;
+            hasMoreData = true;
+            
+            loadContracts(currentPage, currentSearch, currentStatus, false)
+                .then(() => {
+                    // เก็บผลการค้นหาใน cache
+                    const tableBody = document.getElementById('contractTableBody');
+                    searchCache.set(searchKey, tableBody.innerHTML);
+                })
+                .finally(() => {
+                    isSearching = false;
+                });
+        }
+
+        function displaySearchResults(cachedResults) {
+            const tableBody = document.getElementById('contractTableBody');
+            tableBody.innerHTML = cachedResults;
+        }
+
+        // ฟังก์ชันล้างการค้นหาและ cache
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('contractTypeFilter').value = '';
+            document.getElementById('contractStatusFilter').value = '';
+            currentSearch = '';
+            currentStatus = '';
+            currentPage = 1;
+            hasMoreData = true;
+            
+            // ล้าง cache
+            clearContractCache();
+            
+            loadContracts(currentPage, currentSearch, currentStatus, false);
+        }
+
+        // ฟังก์ชันล้าง cache
+        function clearContractCache() {
+            contractCache.clear();
+            searchCache.clear();
+        }
+
+        // ฟังก์ชันตั้งค่า Infinite Scrolling
+        function setupInfiniteScroll() {
+            const tableContainer = document.querySelector('.table-responsive');
+            
+            tableContainer.addEventListener('scroll', () => {
+                if (tableContainer.scrollTop + tableContainer.clientHeight >= tableContainer.scrollHeight - 5) {
+                    if (hasMoreData && !isLoading) {
+                        currentPage++;
+                        loadContracts(currentPage, currentSearch, currentStatus, true);
+                    }
+                }
+            });
+        }
+
+        // เริ่มต้น Infinite Scrolling
+        document.addEventListener('DOMContentLoaded', function() {
+            setupInfiniteScroll();
+            loadContracts(1, '', '', false);
+        });
+    </script>
+</body>
+</html>

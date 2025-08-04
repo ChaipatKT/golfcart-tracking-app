@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Golfcart Tracking App</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/styles/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+        margin: 0;
+        font-family: 'Kanit', sans-serif;
+        background-color: #f8f9fa;
+      }
+      header {
+      background: linear-gradient(135deg, #001f4d 0%, #003875 50%, #001f4d 100%); /* navyblue gradient */
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    header img {
+      height: 40px;
+    }
+
+    nav a {
+      color: white;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: auto;
+      text-align: center;
+    }
+    
+    /* Chart containers responsive */
+    .chart-container {
+      position: relative;
+      height: 400px;
+      margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+      .chart-container {
+        height: 300px;
+      }
+      
+      .container {
+        padding: 1rem !important;
+      }
+      
+      .row .col-md-6, .row .col-md-4, .row .col-md-3 {
+        margin-bottom: 1rem;
+      }
+      
+      .card {
+        margin-bottom: 1rem;
+      }
+      
+      .quick-links a {
+        display: block !important;
+        margin: 0.25rem 0 !important;
+        padding: 0.75rem !important;
+        text-align: center;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .chart-container {
+        height: 250px;
+      }
+      
+      .container {
+        padding: 0.5rem !important;
+      }
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+
+    .quick-links {
+      margin-top: 1rem;
+    }
+
+    .quick-links a {
+      display: inline-block;
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .quick-links a:hover {
+      background-color: #0056b3;
+    }
+
+    .action-section {
+      margin: 2rem auto;
+    }
+
+    .action-section label {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-section select,
+    .action-section button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1rem;
+      text-align: center;
+      background-color: #e9e9e9;
+      font-size: 0.9rem;
+    }
+
+    /* Dashboard specific styles */
+    .welcome-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      border-radius: 10px 10px 0 0 !important;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.75em;
+    }
+
+    .table th {
+      border-top: none;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    .btn-outline-primary:hover,
+    .btn-outline-success:hover,
+    .btn-outline-warning:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      .welcome-box {
+        padding: 1.5rem;
+      }
+      
+      .card-body h4 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">
+      <img src="/images/ktpan-logo-white.png" alt="KTPAN Logo">
+    </a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/golfcart">Golfcart</a>
+      <a href="/battery">Battery</a>
+      <a href="/charger">Charger</a>
+      <a href="/location">Location</a>
+      <a href="/contract">Contract</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'Admin') { %>
+          <a href="/users">@USER</a>
+        <% } %>
+        <span style="color: white; margin-left: 20px;"> 😎 <%= user.username %></span>
+        <a href="/logout" style="margin-left: 10px; color: #fcf802;">Logout</a>
+      <% } else { %>
+        <a href="/login" style="margin-left: 20px;">เข้าสู่ระบบ</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="welcome-box">
+      <h2>ยินดีต้อนรับ <%= user.username %></h2>
+      <p>คุณได้เข้าสู่ระบบในฐานะ: <%= user.role %></p>
+    </div>
+
+
+
+    <!-- กราฟสถิติหลัก -->
+    <div class="row mb-4">
+      <!-- กราฟรถกอล์ฟ -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">🚗 สถิติรถกอล์ฟ (รวม <%= golfcartStats.total %> คัน)</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="golfcartChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- กราฟแบตเตอรี่ -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">🔋 สถิติแบตเตอรี่ (รวม <%= batteryStats.total %> ชุด)</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="batteryChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- กราหอายุแบตเตอรี่และชาร์จเจอร์ -->
+    <div class="row mb-4">
+      <!-- กราฟอายุแบตเตอรี่ -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">📊 อายุแบตเตอรี่ (เดือน)</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="batteryAgeChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- กราฟชาร์จเจอร์ -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">⚡ สถิติชาร์จเจอร์ (รวม <%= chargerStats.total %> เครื่อง)</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="chargerChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- กราฟรถกอล์ฟตามภาคและสัญญาที่จะหมดอายุ -->
+    <div class="row mb-4">
+      <!-- กราฟรถกอล์ฟตามภาค -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">🗺️ จำนวนรถกอล์ฟตามภาค</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="regionChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- กราฟสัญญาที่จะหมดอายุ -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">📋 สัญญาที่จะหมดอายุ</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="contractExpiryChart" width="400" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ตารางรายละเอียดสัญญาที่จะหมดอายุ -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">📋 รายละเอียดสัญญาที่จะหมดอายุ</h5>
+          </div>
+          <div class="card-body">
+            <% if (contractExpiryDetails && contractExpiryDetails.length > 0) { %>
+              <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>รหัสลูกค้า</th>
+                      <th>ลูกค้า</th>
+                      <th>เลขที่สัญญา</th>
+                      <th>ประเภทสัญญา</th>
+                      <th>วันที่เริ่ม</th>
+                      <th>วันที่สิ้นสุด</th>
+                      <th>เดือนคงเหลือ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% contractExpiryDetails.forEach(function(contract, index) { %>
+                      <tr>
+                        <td><%= contract.รหัสลูกค้า || '-' %></td>
+                        <td><%= contract.ลูกค้า || '-' %></td>
+                        <td><%= contract.เลขที่สัญญา || '-' %></td>
+                        <td><%= contract.ประเภทสัญญา || '-' %></td>
+                        <td><%= contract.วันที่เริ่ม || '-' %></td>
+                        <td><%= contract.วันที่สิ้นสุด || '-' %></td>
+                        <td><%= contract.เดือนคงเหลือ || '0' %> เดือน</td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center text-muted">
+                <p>ไม่มีสัญญาที่จะหมดอายุในช่วง 12 เดือนข้างหน้า</p>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ตาราง Tracking และ Cosmetic Log -->
+    <div class="row mb-4">
+      <!-- ตาราง Tracking -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+              <span>📦 ความเคลื่อนไหว</span>
+              <a href="/tracking" class="btn btn-sm btn-outline-primary">ดูทั้งหมด</a>
+            </div>
+            <!-- ตัวกรองสำหรับ Tracking -->
+            <div class="mt-2">
+              <form method="GET" action="/dashboard" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="golfcart_filter" value="<%= filters.golfcart_filter || '' %>">
+                <input type="hidden" name="battery_filter" value="<%= filters.battery_filter || '' %>">
+                <input type="hidden" name="charger_filter" value="<%= filters.charger_filter || '' %>">
+                <input type="hidden" name="contract_filter" value="<%= filters.contract_filter || '' %>">
+                <input type="hidden" name="cosmetic_filter" value="<%= filters.cosmetic_filter || '' %>">
+                
+                <label class="form-label mb-0 small">ระยะเวลา:</label>
+                <select name="tracking_period" class="form-select form-select-sm" style="width: auto;">
+                  <option value="all" <%= !filters.tracking_period || filters.tracking_period === 'all' ? 'selected' : '' %>>ข้อมูลทั้งหมด</option>
+                  <option value="day" <%= filters.tracking_period === 'day' ? 'selected' : '' %>>วันนี้</option>
+                  <option value="month" <%= filters.tracking_period === 'month' ? 'selected' : '' %>>เดือนนี้</option>
+                  <option value="year" <%= filters.tracking_period === 'year' ? 'selected' : '' %>>ปีนี้</option>
+                </select>
+
+              </form>
+            </div>
+          </div>
+          <div class="card-body">
+            <% if (trackingTable && trackingTable.length > 0) { %>
+              <!-- กราฟความเคลื่อนไหว -->
+              <div class="mb-3">
+                <canvas id="trackingChart" width="400" height="200"></canvas>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>วันที่</th>
+                      <th>ประเภท</th>
+                      <th>จำนวน</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% trackingTable.forEach(function(item) { %>
+                      <tr>
+                        <td><%= item.date || '-' %></td>
+                        <td>
+                          <% if (item.ประเภท === 'รถกอล์ฟ') { %>
+                            <span class="badge bg-primary">🚗 <%= item.ประเภท %></span>
+                          <% } else if (item.ประเภท === 'แบตเตอรี่') { %>
+                            <span class="badge bg-success">🔋 <%= item.ประเภท %></span>
+                          <% } else if (item.ประเภท === 'ชาร์จเจอร์') { %>
+                            <span class="badge bg-warning">⚡ <%= item.ประเภท %></span>
+                          <% } else { %>
+                            <span class="badge bg-secondary"><%= item.ประเภท %></span>
+                          <% } %>
+                        </td>
+                        <td><strong><%= item.count %></strong> รายการ</td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center text-muted py-4">
+                <i class="fas fa-inbox fa-2x mb-3"></i>
+                <p>ไม่มีข้อมูลการเคลื่อนย้าย</p>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      
+      <!-- ตาราง Cosmetic Log -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+              <span>🎨 Cosmetic Log</span>
+              <a href="/cosmeticlog" class="btn btn-sm btn-outline-secondary">ดูทั้งหมด</a>
+            </div>
+            <!-- ตัวกรองสำหรับ Cosmetic Log -->
+            <div class="mt-2">
+              <form method="GET" action="/dashboard" class="d-flex align-items-center gap-2">
+                <input type="hidden" name="golfcart_filter" value="<%= filters.golfcart_filter || '' %>">
+                <input type="hidden" name="battery_filter" value="<%= filters.battery_filter || '' %>">
+                <input type="hidden" name="charger_filter" value="<%= filters.charger_filter || '' %>">
+                <input type="hidden" name="contract_filter" value="<%= filters.contract_filter || '' %>">
+                <input type="hidden" name="tracking_filter" value="<%= filters.tracking_filter || '' %>">
+                
+                <label class="form-label mb-0 small">ระยะเวลา:</label>
+                <select name="cosmetic_period" class="form-select form-select-sm" style="width: auto;">
+                  <option value="all" <%= !filters.cosmetic_period || filters.cosmetic_period === 'all' ? 'selected' : '' %>>ข้อมูลทั้งหมด</option>
+                  <option value="day" <%= filters.cosmetic_period === 'day' ? 'selected' : '' %>>วันนี้</option>
+                  <option value="month" <%= filters.cosmetic_period === 'month' ? 'selected' : '' %>>เดือนนี้</option>
+                  <option value="year" <%= filters.cosmetic_period === 'year' ? 'selected' : '' %>>ปีนี้</option>
+                </select>
+
+              </form>
+            </div>
+          </div>
+          <div class="card-body">
+            <% if (cosmeticTable && cosmeticTable.length > 0) { %>
+              <!-- กราฟ Cosmetic Log -->
+              <div class="mb-3">
+                <canvas id="cosmeticChart" width="400" height="200"></canvas>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>วันที่</th>
+                      <th>รายการ</th>
+                      <th>เหตุผล</th>
+                      <th>จำนวน</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% cosmeticTable.forEach(function(item) { %>
+                      <tr>
+                        <td><%= item.date || '-' %></td>
+                        <td><span class="badge bg-secondary"><%= item.รายการ %></span></td>
+                        <td><span class="badge bg-info"><%= item.เหตุผล %></span></td>
+                        <td><strong><%= item.count %></strong> รายการ</td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center text-muted py-4">
+                <i class="fas fa-paint-brush fa-2x mb-3"></i>
+                <p>ไม่มีข้อมูล Cosmetic Log</p>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+
+
+
+  </div>
+
+  <script src="/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ข้อมูลสำหรับกราฟ
+    const golfcartData = {
+      total: <%= golfcartStats.total || 0 %>,
+      active: <%= golfcartStats.active || 0 %>,
+      available: <%= golfcartStats.available || 0 %>,
+      in_use: <%= golfcartStats.in_use || 0 %>,
+      maintenance: <%= golfcartStats.maintenance || 0 %>,
+      deteriorated: <%= golfcartStats.deteriorated || 0 %>
+    };
+    
+    const batteryData = {
+      total: <%= batteryStats.total || 0 %>,
+      in_use: <%= batteryStats.in_use || 0 %>,
+      available: <%= batteryStats.available || 0 %>,
+      damaged: <%= batteryStats.damaged || 0 %>
+    };
+    
+    const chargerData = {
+      total: <%= chargerStats.total || 0 %>,
+      in_use: <%= chargerStats.in_use || 0 %>,
+      available: <%= chargerStats.available || 0 %>
+    };
+    
+    const batteryAgeData = {
+      age_0_12: <%= batteryAgeStats.age_0_12 || 0 %>,
+      age_13_24: <%= batteryAgeStats.age_13_24 || 0 %>,
+      age_25_36: <%= batteryAgeStats.age_25_36 || 0 %>,
+      age_37_48: <%= batteryAgeStats.age_37_48 || 0 %>,
+      age_49_60: <%= batteryAgeStats.age_49_60 || 0 %>,
+      age_60_plus: <%= batteryAgeStats.age_60_plus || 0 %>
+    };
+    
+    const regionData = <%- JSON.stringify(golfcartByRegion || []) %>;
+    const contractExpiryData = {
+      months_12: <%= contractExpiryStats.months_12 || 0 %>,
+      months_6: <%= contractExpiryStats.months_6 || 0 %>,
+      months_3: <%= contractExpiryStats.months_3 || 0 %>
+    };
+    const contractExpiryDetails = <%- JSON.stringify(contractExpiryDetails || []) %>;
+
+    // ฟังก์ชันคำนวณเปอร์เซนต์
+    function calculatePercentage(value, total) {
+      return total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+    }
+
+    // ฟังก์ชันสำหรับ error handling
+    function createChartSafely(canvasId, chartConfig) {
+      try {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) {
+          console.error(`Canvas element with id '${canvasId}' not found`);
+          return null;
+        }
+        const ctx = canvas.getContext('2d');
+        return new Chart(ctx, chartConfig);
+      } catch (error) {
+        console.error(`Error creating chart '${canvasId}':`, error);
+        return null;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Dashboard data loaded:', {
+        golfcartData,
+        batteryData,
+        chargerData,
+        batteryAgeData,
+        regionData,
+        contractExpiryData
+      });
+      
+      // Plugin สำหรับแสดงตัวเลขบนกราฟ
+      const dataLabelsPlugin = {
+        id: 'dataLabels',
+        afterDatasetsDraw: function(chart) {
+          const ctx = chart.ctx;
+          ctx.font = 'bold 14px Arial';
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          
+          chart.data.datasets.forEach((dataset, datasetIndex) => {
+            const meta = chart.getDatasetMeta(datasetIndex);
+            meta.data.forEach((bar, index) => {
+              const data = dataset.data[index];
+              if (data > 0) {
+                const barHeight = bar.base - bar.y;
+                const centerY = bar.y + (barHeight / 2);
+                ctx.fillText(data, bar.x, centerY);
+              }
+            });
+          });
+        }
+      };
+      // กราฟรถกอล์ฟ
+      createChartSafely('golfcartChart', {
+        type: 'bar',
+        data: {
+          labels: ['ติดสัญญา', 'พร้อมใช้', 'ใช้งาน', 'รอซ่อม', 'เสื่อมแล้ว'],
+          datasets: [{
+            label: 'จำนวน (คัน)',
+            data: [golfcartData.active, golfcartData.available, golfcartData.in_use, golfcartData.maintenance, golfcartData.deteriorated],
+            backgroundColor: ['#007bff', '#28a745', '#17a2b8', '#ffc107', '#dc3545'],
+            borderColor: ['#0056b3', '#1e7e34', '#117a8b', '#d39e00', '#bd2130'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed.y;
+                  const percentage = calculatePercentage(value, golfcartData.total);
+                  return `${context.label}: ${value} คัน (${percentage}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        },
+        plugins: [dataLabelsPlugin]
+      });
+
+      // กราฟความเคลื่อนไหว (Tracking)
+      const trackingData = <%- JSON.stringify(trackingTable || []) %>;
+      if (trackingData && trackingData.length > 0) {
+        
+        // จัดกลุ่มข้อมูลตามประเภท
+        const trackingByType = {};
+        trackingData.forEach(item => {
+          const type = item.ประเภท;
+          if (!trackingByType[type]) {
+            trackingByType[type] = 0;
+          }
+          trackingByType[type] += item.count;
+        });
+        
+        const trackingLabels = Object.keys(trackingByType);
+        const trackingCounts = Object.values(trackingByType);
+        const trackingColors = trackingLabels.map(label => {
+          switch(label) {
+            case 'รถกอล์ฟ': return '#007bff';
+            case 'แบตเตอรี่': return '#28a745';
+            case 'ชาร์จเจอร์': return '#ffc107';
+            default: return '#6c757d';
+          }
+        });
+        
+        createChartSafely('trackingChart', {
+          type: 'doughnut',
+          data: {
+            labels: trackingLabels,
+            datasets: [{
+              data: trackingCounts,
+              backgroundColor: trackingColors,
+              borderColor: trackingColors.map(color => color + '80'),
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  padding: 15,
+                  usePointStyle: true
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const value = context.parsed;
+                    const total = trackingCounts.reduce((a, b) => a + b, 0);
+                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+                    return `${context.label}: ${value} รายการ (${percentage}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // กราฟ Cosmetic Log
+      const cosmeticData = <%- JSON.stringify(cosmeticTable || []) %>;
+      if (cosmeticData && cosmeticData.length > 0) {
+        
+        // จัดกลุ่มข้อมูลตามรายการ
+        const cosmeticByItem = {};
+        cosmeticData.forEach(item => {
+          const itemType = item.รายการ;
+          if (!cosmeticByItem[itemType]) {
+            cosmeticByItem[itemType] = 0;
+          }
+          cosmeticByItem[itemType] += item.count;
+        });
+        
+        const cosmeticLabels = Object.keys(cosmeticByItem);
+        const cosmeticCounts = Object.values(cosmeticByItem);
+        const cosmeticColors = ['#e74c3c', '#3498db', '#f39c12', '#9b59b6', '#1abc9c', '#34495e'];
+        
+        createChartSafely('cosmeticChart', {
+          type: 'bar',
+          data: {
+            labels: cosmeticLabels,
+            datasets: [{
+              label: 'จำนวนรายการ',
+              data: cosmeticCounts,
+              backgroundColor: cosmeticColors.slice(0, cosmeticLabels.length),
+              borderColor: cosmeticColors.slice(0, cosmeticLabels.length).map(color => color + '80'),
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                display: false
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const value = context.parsed.y;
+                    const total = cosmeticCounts.reduce((a, b) => a + b, 0);
+                    const percentage = ((value / total) * 100).toFixed(1);
+                    return `${context.label}: ${value} รายการ (${percentage}%)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1
+                }
+              }
+            }
+          },
+          plugins: [dataLabelsPlugin]
+        });
+      }
+
+      // กราฟสัญญาที่จะหมดอายุ
+      createChartSafely('contractExpiryChart', {
+        type: 'bar',
+        data: {
+          labels: ['12 เดือน', '6 เดือน', '3 เดือน'],
+          datasets: [{
+            label: 'จำนวนสัญญา',
+            data: [contractExpiryData.months_12, contractExpiryData.months_6, contractExpiryData.months_3],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+            borderColor: ['#1e7e34', '#d39e00', '#bd2130'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed.y;
+                  return `${context.label}: ${value} สัญญา`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        },
+        plugins: [dataLabelsPlugin]
+      });
+
+      // กราฟแบตเตอรี่
+      createChartSafely('batteryChart', {
+        type: 'bar',
+        data: {
+          labels: ['อยู่ในรถ', 'พร้อมใช้', 'เสื่อมแล้ว'],
+          datasets: [{
+            label: 'จำนวน (ชุด)',
+            data: [batteryData.in_use, batteryData.available, batteryData.damaged],
+            backgroundColor: ['#17a2b8', '#28a745', '#6c757d'],
+            borderColor: ['#117a8b', '#1e7e34', '#545b62'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed.y;
+                  const percentage = calculatePercentage(value, batteryData.total);
+                  return `${context.label}: ${value} ชุด (${percentage}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        },
+        plugins: [dataLabelsPlugin]
+      });
+
+      // กราฟอายุแบตเตอรี่
+      const totalBatteries = Object.values(batteryAgeData).reduce((a, b) => a + b, 0);
+      
+      createChartSafely('batteryAgeChart', {
+        type: 'bar',
+        data: {
+          labels: ['0-12', '13-24', '25-36', '37-48', '49-60', '60++'],
+          datasets: [{
+            label: 'จำนวน (ชุด)',
+            data: [batteryAgeData.age_0_12, batteryAgeData.age_13_24, batteryAgeData.age_25_36, batteryAgeData.age_37_48, batteryAgeData.age_49_60, batteryAgeData.age_60_plus],
+            backgroundColor: ['#28a745', '#20c997', '#ffc107', '#fd7e14', '#dc3545', '#6f42c1'],
+            borderColor: ['#1e7e34', '#1aa179', '#d39e00', '#dc6502', '#bd2130', '#59359a'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed.y;
+                  const percentage = calculatePercentage(value, totalBatteries);
+                  return `${context.label} เดือน: ${value} ชุด (${percentage}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        },
+        plugins: [dataLabelsPlugin]
+      });
+
+      // กราฟชาร์จเจอร์
+      createChartSafely('chargerChart', {
+        type: 'bar',
+        data: {
+          labels: ['ใช้งาน', 'พร้อมใช้'],
+          datasets: [{
+            label: 'จำนวน (เครื่อง)',
+            data: [chargerData.in_use, chargerData.available],
+            backgroundColor: ['#ffc107', '#28a745'],
+            borderColor: ['#d39e00', '#1e7e34'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed.y;
+                  const percentage = calculatePercentage(value, chargerData.total);
+                  return `${context.label}: ${value} เครื่อง (${percentage}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        },
+        plugins: [dataLabelsPlugin]
+      });
+
+      // กราฟรถกอล์ฟตามภาค
+      const regionLabels = regionData.map(item => item.ภาค || 'ไม่ระบุ');
+      const regionCounts = regionData.map(item => item.count);
+      const totalRegionCars = regionCounts.reduce((a, b) => a + b, 0);
+      
+      createChartSafely('regionChart', {
+        type: 'bar',
+        data: {
+          labels: regionLabels,
+          datasets: [{
+            label: 'จำนวนรถกอล์ฟ',
+            data: regionCounts,
+            backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6f42c1'],
+            borderColor: ['#0056b3', '#1e7e34', '#d39e00', '#bd2130', '#117a8b', '#59359a'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.parsed.y;
+                  const percentage = calculatePercentage(value, totalRegionCars);
+                  return `${context.label}: ${value} คัน (${percentage}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        },
+        plugins: [dataLabelsPlugin]
+      });
+
+      // ฟังก์ชันสำหรับการกรองข้อมูลแบบ real-time
+      const filterSelects = document.querySelectorAll('select[name$="_filter"], select[name$="_period"]');
+      
+      filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+          // เก็บตำแหน่งปัจจุบันก่อนส่งฟอร์ม
+          const currentPosition = window.pageYOffset || document.documentElement.scrollTop;
+          sessionStorage.setItem('scrollPosition', currentPosition);
+          
+          // เปลี่ยนสีของ select เมื่อมีการเลือกค่า
+          if (this.value && this.value !== 'all') {
+            this.classList.add('border-primary');
+            this.classList.remove('border-secondary');
+          } else {
+            this.classList.remove('border-primary');
+            this.classList.add('border-secondary');
+          }
+          
+          // ส่งฟอร์มโดยอัตโนมัติ
+          this.closest('form').submit();
+        });
+        
+        // ตั้งค่าสีเริ่มต้นสำหรับ filter ที่มีค่า
+        if (select.value && select.value !== 'all') {
+          select.classList.add('border-primary');
+        }
+      });
+      
+      // กลับไปยังตำแหน่งเดิมหลังจากโหลดหน้าใหม่
+      const savedPosition = sessionStorage.getItem('scrollPosition');
+      if (savedPosition) {
+        window.scrollTo(0, parseInt(savedPosition));
+        sessionStorage.removeItem('scrollPosition');
+      }
+      
+      // แสดงจำนวนการกรองที่ใช้งาน
+      const activeFilters = Array.from(filterSelects).filter(select => select.value && select.value !== 'all').length;
+      if (activeFilters > 0) {
+        const filterHeader = document.querySelector('.card-header h5');
+        if (filterHeader) {
+          filterHeader.innerHTML += ` <span class="badge bg-success ms-2">${activeFilters} ตัวกรองใช้งาน</span>`;
+        }
+      }
+    });
+    
+    // ฟังก์ชันสำหรับการรีเซ็ตฟอร์ม
+    function resetFilters() {
+      const form = document.querySelector('form');
+      const selects = form.querySelectorAll('select');
+      selects.forEach(select => {
+        select.value = '';
+        select.classList.remove('border-primary');
+      });
+    }
+  </script>
+</body>
+</html>

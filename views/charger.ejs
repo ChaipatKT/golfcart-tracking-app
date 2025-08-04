@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการชาร์จเจอร์ - Golfcart Tracking</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/styles/style.css" rel="stylesheet">
+    <style>
+      body {
+        margin: 0;
+        font-family: 'Kanit', sans-serif;
+        background-color: #f8f9fa;
+      }
+      header {
+      background: linear-gradient(135deg, #001f4d 0%, #003875 50%, #001f4d 100%); /* navyblue gradient */
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    header img {
+      height: 40px;
+    }
+
+    nav a {
+      color: white;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 0.5rem;
+      max-width: 100%;
+      margin: auto;
+      text-align: center;
+    }
+    
+    .table-responsive {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    
+    /* Mobile responsive improvements */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem !important;
+      }
+      
+      .d-flex {
+        flex-direction: column !important;
+        gap: 0.5rem;
+      }
+      
+      .d-flex .btn {
+        width: 100%;
+        margin: 0.2rem 0;
+      }
+      
+      .table th, .table td {
+        font-size: 0.7rem !important;
+        padding: 0.25rem !important;
+        min-width: 50px;
+      }
+      
+      .table-responsive {
+        font-size: 0.7rem;
+      }
+      
+      .modal-xl {
+        max-width: calc(100% - 1rem) !important;
+      }
+      
+      .row .col-md-6, .row .col-md-4, .row .col-md-3 {
+        margin-bottom: 0.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0.5rem !important;
+      }
+      
+      .table th, .table td {
+        font-size: 0.65rem !important;
+        padding: 0.15rem !important;
+      }
+      
+      .btn {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.5rem;
+      }
+      
+      h1 {
+        font-size: 1.2rem !important;
+      }
+      
+      h2 {
+        font-size: 1.1rem !important;
+      }
+    }
+    
+    .table th, .table td {
+      white-space: nowrap;
+      vertical-align: middle;
+      font-size: 0.85rem;
+      padding: 0.5rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .table th:nth-child(1), .table td:nth-child(1) { max-width: 200px; min-width: 180px; } /* ซีเรียลชาร์จเจอร์ */
+    .table th:nth-child(2), .table td:nth-child(2) { max-width: 80px; min-width: 70px; } /* ยี่ห้อ */
+    .table th:nth-child(3), .table td:nth-child(3) { max-width: 80px; min-width: 70px; } /* ขนาด A. */
+    .table th:nth-child(4), .table td:nth-child(4) { max-width: 80px; min-width: 70px; } /* ประเภท */
+    .table th:nth-child(5), .table td:nth-child(5) { max-width: 100px; min-width: 90px; } /* วันรับเข้า */
+    .table th:nth-child(6), .table td:nth-child(6) { max-width: 80px; min-width: 70px; } /* สถานะ */
+    .table th:nth-child(7), .table td:nth-child(7) { max-width: 120px; min-width: 100px; } /* สถานที่ */
+    .table th:nth-child(8), .table td:nth-child(8) { max-width: 100px; min-width: 90px; } /* วันที่ติดตั้ง */
+    .table th:nth-child(9), .table td:nth-child(9) { max-width: 100px; min-width: 90px; } /* ผู้ดำเนินการ */
+    .table th:nth-child(10), .table td:nth-child(10) { max-width: 150px; min-width: 130px; } /* หมายเหตุ */
+    .table th:nth-child(11), .table td:nth-child(11) { max-width: 120px; min-width: 100px; } /* การจัดการ */
+    
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.875rem;
+    }
+    
+    .status-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+    }
+    
+    .status-ใช้งาน { background-color: #d4edda; color: #155724; }
+    .status-ว่าง { background-color: #fff3cd; color: #856404; }
+    .status-ซ่อม { background-color: #f8d7da; color: #721c24; }
+    .status-จำหน่าย { background-color: #e2e3e5; color: #383d41; }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+
+    .quick-links {
+      margin-top: 1rem;
+    }
+
+    .quick-links a {
+      display: inline-block;
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .quick-links a:hover {
+      background-color: #0056b3;
+    }
+
+    .action-section {
+      margin: 2rem auto;
+    }
+
+    .action-section label {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-section select,
+    .action-section button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1rem;
+      text-align: center;
+      background-color: #e9e9e9;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">
+      <img src="/images/ktpan-logo-white.png" alt="KTPAN Logo">
+    </a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/golfcart">Golfcart</a>
+      <a href="/battery">Battery</a>
+      <a href="/charger">Charger</a>
+      <a href="/location">Location</a>
+      <a href="/contract">Contract</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'Admin') { %>
+          <a href="/users">@USER</a>
+        <% } %>
+        <span style="color: white; margin-left: 20px;"> 😎 <%= user.username %></span>
+        <a href="/logout" style="margin-left: 10px; color: #fcf802;">Logout</a>
+      <% } else { %>
+        <a href="/login" style="margin-left: 20px;">เข้าสู่ระบบ</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>ข้อมูลชาร์จเจอร์⚡</h2>
+                    <div>
+                        <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
+                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                        <button class="btn btn-success me-2" onclick="handleImport()">➕ Import</button>
+                        <% } else { %>
+                        <button class="btn btn-success me-2" onclick="handleImport()" disabled title="คุณไม่มีสิทธิ์ในการ Import ข้อมูล">➕ Import</button>
+                        <% } %>
+                        <button class="btn btn-info me-2" onclick="handleExport()">⬇️ Export</button>
+                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addChargerModal">
+                            <i class="fas fa-plus"></i>➕️เพิ่มชาร์จเจอร์
+                        </button>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- ช่องค้นหา -->
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <div class="input-group">
+                      <span class="input-group-text">🔍</span>
+                      <input type="text" class="form-control" id="searchInput" placeholder="ค้นหาข้อมูลชาร์จเจอร์ (ซีเรียล, ยี่ห้อ, ประเภท, สถานะ, สถานที่...)" onkeyup="searchTable()">
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <select class="form-select" id="statusFilter" onchange="searchTable()">
+                      <option value="">ทุกสถานะ</option>
+                      <option value="ใช้งาน">ใช้งาน</option>
+                      <option value="พร้อมใช้">พร้อมใช้</option>
+                      <option value="รอซ่อม">รอซ่อม</option>
+                      <option value="เสียแล้ว">เสียแล้ว</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <select class="form-select" id="typeFilter" onchange="searchTable()">
+                      <option value="">ทุกประเภท</option>
+                      <option value="onboard">onboard</option>
+                      <option value="offboard">offboard</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <button class="btn btn-outline-secondary" onclick="clearSearch()">ล้างการค้นหา</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th style="width: 60px;">ลำดับ</th>
+                                        <th>ซีเรียลชาร์จเจอร์</th>
+                                        <th>ยี่ห้อ</th>
+                                        <th>ขนาด A.</th>
+                                        <th>ประเภท</th>
+                                        <th>วันรับเข้า</th>
+                                        <th>สถานะ</th>
+                                        <th>สถานที่</th>
+                                        <th>วันที่ติดตั้ง</th>
+                                        <th>หมายเหตุ</th>
+                                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                                        <th>การจัดการ</th>
+                                        <% } %>
+                                    </tr>
+                                </thead>
+                                <tbody id="chargerTableBody">
+                                    <!-- ข้อมูลจะถูกโหลดด้วย JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Charger Modal -->
+    <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+    <div class="modal fade" id="addChargerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">เพิ่มชาร์จเจอร์ใหม่</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addChargerForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="ซีเรียลชาร์จเจอร์" class="form-label">ซีเรียลชาร์จเจอร์</label>
+                                    <input type="text" class="form-control" id="ซีเรียลชาร์จเจอร์" name="ซีเรียลชาร์จเจอร์" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ยี่ห้อ" class="form-label">ยี่ห้อ</label>
+                                    <input type="text" class="form-control" id="ยี่ห้อ" name="ยี่ห้อ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ขนาด_A" class="form-label">ขนาด A.</label>
+                                    <input type="number" class="form-control" id="ขนาด_A" name="ขนาด_A">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ประเภท" class="form-label">ประเภท</label>
+                                    <select class="form-select" id="ประเภท" name="ประเภท">
+                                        <option value="">เลือกประเภท</option>
+                                        <option value="onboard">onboard</option>
+                                        <option value="offboard">offboard</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="วันรับเข้า" class="form-label">วันรับเข้า</label>
+                                    <input type="date" class="form-control" id="วันรับเข้า" name="วันรับเข้า">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="สถานะ" class="form-label">สถานะ</label>
+                                    <select class="form-select" id="สถานะ" name="สถานะ">
+                                        <option value="">เลือกสถานะ</option>
+                                        <option value="">ทุกสถานะ</option>
+                                        <option value="ใช้งาน">ใช้งาน</option>
+                                        <option value="พร้อมใช้">พร้อมใช้</option>
+                                        <option value="รอซ่อม">รอซ่อม</option>
+                                        <option value="เสียแล้ว">เสียแล้ว</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="สถานที่" class="form-label">สถานที่</label>
+                                    <input type="text" class="form-control" id="สถานที่" name="สถานที่">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="วันที่ติดตั้ง" class="form-label">วันที่ติดตั้ง</label>
+                                    <input type="date" class="form-control" id="วันที่ติดตั้ง" name="วันที่ติดตั้ง">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="หมายเหตุ" class="form-label">หมายเหตุ</label>
+                                    <textarea class="form-control" id="หมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger d-none" id="addChargerError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="addCharger()">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Edit Charger Modal -->
+    <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+    <div class="modal fade" id="editChargerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">แก้ไขข้อมูลชาร์จเจอร์</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editChargerForm">
+                        <input type="hidden" id="editChargerId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editซีเรียลชาร์จเจอร์" class="form-label">ซีเรียลชาร์จเจอร์</label>
+                                    <input type="text" class="form-control" id="editซีเรียลชาร์จเจอร์" name="ซีเรียลชาร์จเจอร์" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editยี่ห้อ" class="form-label">ยี่ห้อ</label>
+                                    <input type="text" class="form-control" id="editยี่ห้อ" name="ยี่ห้อ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editขนาด_A" class="form-label">ขนาด A.</label>
+                                    <input type="number" class="form-control" id="editขนาด_A" name="ขนาด_A">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editประเภท" class="form-label">ประเภท</label>
+                                    <select class="form-select" id="editประเภท" name="ประเภท">
+                                        <option value="">เลือกประเภท</option>
+                                        <option value="onboard">onboard</option>
+                                        <option value="offboard">offboard</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editวันรับเข้า" class="form-label">วันรับเข้า</label>
+                                    <input type="date" class="form-control" id="editวันรับเข้า" name="วันรับเข้า">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editสถานะ" class="form-label">สถานะ</label>
+                                    <select class="form-select" id="editสถานะ" name="สถานะ">
+                                        <option value="">เลือกสถานะ</option>
+                                        <option value="">ทุกสถานะ</option>
+                                        <option value="ใช้งาน">ใช้งาน</option>
+                                        <option value="พร้อมใช้">พร้อมใช้</option>
+                                        <option value="รอซ่อม">รอซ่อม</option>
+                                        <option value="เสียแล้ว">เสียแล้ว</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editสถานที่" class="form-label">สถานที่</label>
+                                    <input type="text" class="form-control" id="editสถานที่" name="สถานที่">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editวันที่ติดตั้ง" class="form-label">วันที่ติดตั้ง</label>
+                                    <input type="date" class="form-control" id="editวันที่ติดตั้ง" name="วันที่ติดตั้ง">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="editหมายเหตุ" class="form-label">หมายเหตุ</label>
+                                    <textarea class="form-control" id="editหมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger d-none" id="editChargerError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="updateCharger()">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ตัวแปรสำหรับ Infinite Scrolling และ Caching
+        let currentPage = 1;
+        let isLoading = false;
+        let hasMoreData = true;
+        let currentSearch = '';
+        let currentStatus = '';
+        let currentType = '';
+        const limit = 50;
+        let chargerCache = new Map();
+        let searchCache = new Map();
+        let searchTimeout;
+
+        // โหลดข้อมูลชาร์จเจอร์เมื่อหน้าเว็บโหลดเสร็จ
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChargers(true, true);
+            setupInfiniteScroll();
+        });
+
+        // ฟังก์ชันแสดง Loading Indicator
+        function showLoadingIndicator() {
+            const tbody = document.getElementById('chargerTableBody');
+            const loadingRow = document.createElement('tr');
+            loadingRow.id = 'loadingRow';
+            loadingRow.innerHTML = `
+                <td colspan="12" class="text-center py-3">
+                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                    กำลังโหลดข้อมูล...
+                </td>
+            `;
+            tbody.appendChild(loadingRow);
+        }
+
+        // ฟังก์ชันซ่อน Loading Indicator
+        function hideLoadingIndicator() {
+            const loadingRow = document.getElementById('loadingRow');
+            if (loadingRow) {
+                loadingRow.remove();
+            }
+        }
+
+        // ฟังก์ชันโหลดข้อมูลชาร์จเจอร์
+        function loadChargers(reset = false, showLoading = false) {
+            if (isLoading || (!hasMoreData && !reset)) return;
+            
+            isLoading = true;
+            
+            if (reset) {
+                currentPage = 1;
+                hasMoreData = true;
+                if (showLoading) {
+                    const tbody = document.getElementById('chargerTableBody');
+                    tbody.innerHTML = '';
+                }
+            }
+            
+            if (showLoading) {
+                showLoadingIndicator();
+            }
+            
+            // สร้าง cache key
+            const cacheKey = `${currentPage}_${currentSearch}_${currentStatus}_${currentType}`;
+            
+            // ตรวจสอบ cache ก่อน
+            if (chargerCache.has(cacheKey) && !reset) {
+                const cachedData = chargerCache.get(cacheKey);
+                displayChargers(cachedData.chargers, reset);
+                hasMoreData = cachedData.hasMore;
+                isLoading = false;
+                hideLoadingIndicator();
+                return;
+            }
+            
+            // สร้าง URL parameters
+            const params = new URLSearchParams({
+                page: currentPage,
+                limit: limit
+            });
+            
+            if (currentSearch) params.append('search', currentSearch);
+            if (currentStatus) params.append('status', currentStatus);
+            if (currentType) params.append('type', currentType);
+            
+            fetch(`/api/charger?${params}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('ไม่สามารถโหลดข้อมูลชาร์จเจอร์ได้');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const chargers = data.chargers || data;
+                    const totalCount = data.totalCount || chargers.length;
+                    
+                    // เก็บข้อมูลใน cache
+                    const hasMore = (currentPage * limit) < totalCount;
+                    chargerCache.set(cacheKey, { chargers, hasMore });
+                    
+                    displayChargers(chargers, reset);
+                    hasMoreData = hasMore;
+                    
+                    if (chargers.length > 0) {
+                        currentPage++;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const tbody = document.getElementById('chargerTableBody');
+                    if (reset) {
+                        tbody.innerHTML = '<tr><td colspan="12" class="text-center text-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>';
+                    }
+                })
+                .finally(() => {
+                    isLoading = false;
+                    hideLoadingIndicator();
+                });
+        }
+
+        // ฟังก์ชันแสดงข้อมูลชาร์จเจอร์
+        function displayChargers(chargers, reset = false) {
+            const tbody = document.getElementById('chargerTableBody');
+            
+            if (reset) {
+                tbody.innerHTML = '';
+            }
+            
+            if (chargers.length === 0 && reset) {
+                tbody.innerHTML = '<tr><td colspan="12" class="text-center">ไม่มีข้อมูลชาร์จเจอร์</td></tr>';
+                return;
+            }
+            
+            const startIndex = reset ? 0 : tbody.children.length;
+            
+            chargers.forEach((charger, index) => {
+                const row = createChargerRow(charger, startIndex + index + 1);
+                tbody.appendChild(row);
+            });
+        }
+
+        // ฟังก์ชันสร้างแถวตารางชาร์จเจอร์
+        function createChargerRow(charger, index) {
+            const userRole = '<%= user.role %>';
+            const row = document.createElement('tr');
+            
+            let actionButtons = '';
+            if (userRole === 'Officer' || userRole === 'Admin') {
+                actionButtons = `
+                    <td>
+                        <button class="btn btn-sm btn-warning me-1" onclick="editCharger('${charger.ซีเรียลชาร์จเจอร์}')">แก้ไข</button>
+                        ${userRole === 'Admin' ? `<button class="btn btn-sm btn-danger" onclick="deleteCharger('${charger.ซีเรียลชาร์จเจอร์}')">ลบ</button>` : ''}
+                    </td>
+                `;
+            }
+            
+            row.innerHTML = `
+                <td>${index}</td>
+                <td title="${charger.ซีเรียลชาร์จเจอร์ || ''}">${charger.ซีเรียลชาร์จเจอร์ || ''}</td>
+                <td title="${charger.ยี่ห้อ || ''}">${charger.ยี่ห้อ || ''}</td>
+                <td title="${charger.ขนาด_A || ''}">${charger.ขนาด_A || ''}</td>
+                <td title="${charger.ประเภท || ''}">${charger.ประเภท || ''}</td>
+                <td title="${charger.วันรับเข้า || ''}">${charger.วันรับเข้า || ''}</td>
+                <td title="${charger.สถานะ || ''}">${charger.สถานะ || ''}</td>
+                <td title="${charger.สถานที่ || ''}">${charger.สถานที่ || ''}</td>
+                <td title="${charger.วันที่ติดตั้ง || ''}">${charger.วันที่ติดตั้ง || ''}</td>
+                <td title="${charger.หมายเหตุ || ''}">${charger.หมายเหตุ || ''}</td>
+                ${actionButtons}
+            `;
+            
+            return row;
+        }
+
+        // ฟังก์ชัน Infinite Scroll
+        function setupInfiniteScroll() {
+            const tableContainer = document.querySelector('.table-responsive');
+            if (!tableContainer) return;
+            
+            tableContainer.addEventListener('scroll', function() {
+                if (this.scrollTop + this.clientHeight >= this.scrollHeight - 100) {
+                    if (!isLoading && hasMoreData) {
+                        loadChargers(false, true);
+                    }
+                }
+            });
+        }
+
+        // ฟังก์ชันล้าง Cache
+        function clearChargerCache() {
+            chargerCache.clear();
+            searchCache.clear();
+        }
+
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        // ฟังก์ชันเพิ่มชาร์จเจอร์
+        function addCharger() {
+            const form = document.getElementById('addChargerForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+
+            fetch('/api/charger', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
+            .then(result => {
+                alert('เพิ่มชาร์จเจอร์เรียบร้อย');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addChargerModal'));
+                modal.hide();
+                form.reset();
+                clearChargerCache();
+                loadChargers(true, true); // โหลดข้อมูลใหม่
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const errorDiv = document.getElementById('addChargerError');
+                errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการเพิ่มข้อมูล';
+                errorDiv.classList.remove('d-none');
+            });
+        }
+
+        // ฟังก์ชันแก้ไขชาร์จเจอร์
+        function editCharger(serial) {
+            fetch(`/api/charger/serial/${serial}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('ไม่สามารถโหลดข้อมูลชาร์จเจอร์ได้');
+                    }
+                    return response.json();
+                })
+                .then(charger => {
+                    // เติมข้อมูลในฟอร์มแก้ไข
+                    document.getElementById('editChargerId').value = charger.ซีเรียลชาร์จเจอร์;
+                    document.getElementById('editซีเรียลชาร์จเจอร์').value = charger.ซีเรียลชาร์จเจอร์ || '';
+                    document.getElementById('editยี่ห้อ').value = charger.ยี่ห้อ || '';
+                    document.getElementById('editขนาด_A').value = charger.ขนาด_A || '';
+                    document.getElementById('editประเภท').value = charger.ประเภท || '';
+                    document.getElementById('editวันรับเข้า').value = charger.วันรับเข้า || '';
+                    document.getElementById('editสถานะ').value = charger.สถานะ || '';
+                    document.getElementById('editสถานที่').value = charger.สถานที่ || '';
+                    document.getElementById('editวันที่ติดตั้ง').value = charger.วันที่ติดตั้ง || '';
+                    document.getElementById('editผู้ดำเนินการ').value = charger.ผู้ดำเนินการ || '';
+                    document.getElementById('editหมายเหตุ').value = charger.หมายเหตุ || '';
+                    
+                    // เปิด Modal แก้ไข
+                    const modal = new bootstrap.Modal(document.getElementById('editChargerModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+                });
+        }
+
+        // ฟังก์ชันอัปเดตชาร์จเจอร์
+        function updateCharger() {
+            const form = document.getElementById('editChargerForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            const serial = document.getElementById('editChargerId').value;
+
+            fetch(`/api/charger/serial/${serial}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
+            .then(result => {
+                alert('อัปเดตชาร์จเจอร์เรียบร้อย');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('editChargerModal'));
+                modal.hide();
+                clearChargerCache();
+                loadChargers(true, true); // โหลดข้อมูลใหม่
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const errorDiv = document.getElementById('editChargerError');
+                errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการอัปเดตข้อมูล';
+                errorDiv.classList.remove('d-none');
+            });
+        }
+        <% } %>
+
+        <% if (user.role === 'Admin') { %>
+        // ฟังก์ชันลบชาร์จเจอร์
+        function deleteCharger(serial) {
+            if (confirm('คุณแน่ใจหรือไม่ที่จะลบชาร์จเจอร์นี้?')) {
+                fetch(`/api/charger/serial/${serial}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => { throw err; });
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    alert('ลบชาร์จเจอร์เรียบร้อย');
+                    clearChargerCache();
+                    loadChargers(true, true); // โหลดข้อมูลใหม่
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('เกิดข้อผิดพลาดในการลบข้อมูล');
+                });
+            }
+        }
+        <% } %>
+
+        // ฟังก์ชัน Import ข้อมูล
+        function handleImport() {
+            <% if (user.role === 'Officer' || user.role === 'Admin') { %>  
+            // สร้าง Modal สำหรับ Import
+            const modalHtml = `
+                <div class="modal fade" id="importChargerModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Import ข้อมูลชาร์จเจอร์</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="importChargerForm" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label for="importFile" class="form-label">เลือกไฟล์ Excel</label>
+                                        <input type="file" class="form-control" id="importFile" name="file" accept=".xlsx,.xls" required>
+                                        <div class="form-text">รองรับไฟล์ Excel (.xlsx, .xls) เท่านั้น</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="overwriteData" name="overwriteData">
+                                            <label class="form-check-label" for="overwriteData">
+                                                เขียนทับข้อมูลเดิม (Overwrite)
+                                            </label>
+                                            <div class="form-text">หากเลือก จะอัปเดตข้อมูลที่มีซีเรียลชาร์จเจอร์ซ้ำกัน หากไม่เลือก จะข้ามข้อมูลที่ซ้ำ</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-info">
+                                        <h6 class="alert-heading">ตัวอย่างรูปแบบไฟล์:</h6>
+                                        <p class="mb-2"><strong>คอลัมน์ที่ต้องมี:</strong></p>
+                                        <small class="d-block mb-1">ซีเรียลชาร์จเจอร์, ยี่ห้อ, ขนาด_A, ประเภท, วันรับเข้า, สถานะ, สถานที่, วันที่ติดตั้ง, ผู้ดำเนินการ, หมายเหตุ</small>
+                                        
+                                        <hr class="my-2">
+                                        <p class="mb-1"><strong>ตัวอย่างข้อมูล:</strong></p>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered">
+                                                <thead class="table-light">
+                                                    <tr style="font-size: 0.75rem;">
+                                                        <th>ซีเรียลชาร์จเจอร์</th>
+                                                        <th>ยี่ห้อ</th>
+                                                        <th>ขนาด_A</th>
+                                                        <th>ประเภท</th>
+                                                        <th>วันรับเข้า</th>
+                                                        <th>สถานะ</th>
+                                                        <th>สถานที่</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr style="font-size: 0.75rem;">
+                                                        <td>CHG001</td>
+                                                        <td>Delta</td>
+                                                        <td>20</td>
+                                                        <td>AC</td>
+                                                        <td>2024-01-15</td>
+                                                        <td>ใช้งาน</td>
+                                                        <td>คลังสินค้า</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                                <button type="button" class="btn btn-primary" onclick="importChargerData()">Import ข้อมูล</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // เพิ่ม Modal ลงใน DOM
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // แสดง Modal
+            const modal = new bootstrap.Modal(document.getElementById('importChargerModal'));
+            modal.show();
+            
+            // ลบ Modal เมื่อปิด
+            document.getElementById('importChargerModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+            <% } else { %>
+            alert('คุณไม่มีสิทธิ์ในการ Import ข้อมูล');
+            <% } %>
+        }
+
+        // ฟังก์ชัน Import ข้อมูลจากไฟล์
+        function importChargerData() {
+            const form = document.getElementById('importChargerForm');
+            const formData = new FormData(form);
+            const overwriteCheckbox = document.getElementById('overwriteData');
+            formData.append('overwrite', overwriteCheckbox.checked);
+            
+            fetch('/api/charger/import', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
+            .then(result => {
+                let message = `Import สำเร็จ! เพิ่มข้อมูล ${result.count} รายการ`;
+                if (result.updated > 0) {
+                    message += `, อัปเดตข้อมูล ${result.updated} รายการ`;
+                }
+                alert(message);
+                const modal = bootstrap.Modal.getInstance(document.getElementById('importChargerModal'));
+                modal.hide();
+                clearChargerCache();
+                loadChargers(true, true); // โหลดข้อมูลใหม่
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('เกิดข้อผิดพลาดในการ Import ข้อมูล: ' + (error.error || error.message));
+            });
+        }
+
+        // ฟังก์ชัน Export ข้อมูล
+        function handleExport() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = String(now.getFullYear()).slice(-2);
+            const filename = `charger${day}${month}${year}`;
+            
+            // สร้าง URL สำหรับ export
+            window.location.href = `/export/charger?filename=${filename}`;
+        }
+
+        // ฟังก์ชันค้นหาและกรองข้อมูลในตาราง
+        function searchTable() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const searchInput = document.getElementById('searchInput').value.trim();
+                const statusFilter = document.getElementById('statusFilter').value;
+                const typeFilter = document.getElementById('typeFilter').value;
+                
+                // อัปเดตตัวแปรค้นหาปัจจุบัน
+                currentSearch = searchInput;
+                currentStatus = statusFilter;
+                currentType = typeFilter;
+                
+                // สร้าง cache key สำหรับการค้นหา
+                const searchKey = `search_${currentSearch}_${currentStatus}_${currentType}`;
+                
+                // ตรวจสอบ search cache
+                if (searchCache.has(searchKey)) {
+                    const cachedResults = searchCache.get(searchKey);
+                    displaySearchResults(cachedResults);
+                    return;
+                }
+                
+                // รีเซ็ตและโหลดข้อมูลใหม่
+                clearChargerCache();
+                loadChargers(true, true);
+            }, 300); // Debounce 300ms
+        }
+
+        // ฟังก์ชันแสดงผลการค้นหา
+        function displaySearchResults(results) {
+            const tbody = document.getElementById('chargerTableBody');
+            tbody.innerHTML = '';
+            
+            if (results.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="12" class="text-center">ไม่พบข้อมูลที่ค้นหา</td></tr>';
+                return;
+            }
+            
+            results.forEach((charger, index) => {
+                const row = createChargerRow(charger, index + 1);
+                tbody.appendChild(row);
+            });
+        }
+
+        // ฟังก์ชันล้างการค้นหา
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('typeFilter').value = '';
+            
+            currentSearch = '';
+            currentStatus = '';
+            currentType = '';
+            
+            clearChargerCache();
+            loadChargers(true, true);
+        }
+    </script>
+</body>
+</html>

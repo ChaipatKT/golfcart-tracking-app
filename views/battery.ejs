@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการแบตเตอรี่ - Golfcart Tracking</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/styles/style.css" rel="stylesheet">
+    <style>
+      body {
+        margin: 0;
+        font-family: 'Kanit', sans-serif;
+        background-color: #f8f9fa;
+      }
+      header {
+      background: linear-gradient(135deg, #001f4d 0%, #003875 50%, #001f4d 100%); /* navyblue gradient */
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    header img {
+      height: 40px;
+    }
+
+    nav a {
+      color: white;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 2rem;
+      max-width: 100%;
+      margin: auto;
+      text-align: center;
+    }
+    
+    /* Mobile responsive improvements */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem !important;
+      }
+      
+      .d-flex {
+        flex-direction: column !important;
+        gap: 0.5rem;
+      }
+      
+      .d-flex .btn {
+        width: 100%;
+        margin: 0.2rem 0;
+      }
+      
+      .table th, .table td {
+        font-size: 0.7rem !important;
+        padding: 0.25rem !important;
+        min-width: 50px;
+      }
+      
+      .table-responsive {
+        font-size: 0.7rem;
+      }
+      
+      .modal-xl {
+        max-width: calc(100% - 1rem) !important;
+      }
+      
+      .row .col-md-6, .row .col-md-4, .row .col-md-3 {
+        margin-bottom: 0.5rem;
+      }
+      
+      .quick-links a {
+        display: block !important;
+        margin: 0.25rem 0 !important;
+        padding: 0.75rem !important;
+        text-align: center;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0.5rem !important;
+      }
+      
+      .table th, .table td {
+        font-size: 0.65rem !important;
+        padding: 0.15rem !important;
+      }
+      
+      .btn {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.5rem;
+      }
+      
+      h1 {
+        font-size: 1.2rem !important;
+      }
+      
+      h2 {
+        font-size: 1.1rem !important;
+      }
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+
+    .quick-links {
+      margin-top: 1rem;
+    }
+
+    .quick-links a {
+      display: inline-block;
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .quick-links a:hover {
+      background-color: #0056b3;
+    }
+
+    .action-section {
+      margin: 2rem auto;
+    }
+
+    .action-section label {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-section select,
+    .action-section button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1rem;
+      text-align: center;
+      background-color: #e9e9e9;
+      font-size: 0.9rem;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    
+    .table th, .table td {
+      white-space: nowrap;
+      vertical-align: middle;
+      font-size: 0.85rem;
+      padding: 0.5rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .table th:nth-child(1), .table td:nth-child(1) { max-width: 60px; min-width: 50px; } /* ลำดับ */
+    .table th:nth-child(2), .table td:nth-child(2) { max-width: 220px; min-width: 200px; } /* ซีเรียลแบตเตอรี่ */
+    .table th:nth-child(3), .table td:nth-child(3) { max-width: 70px; min-width: 60px; } /* ยี่ห้อ */
+    .table th:nth-child(4), .table td:nth-child(4) { max-width: 70px; min-width: 60px; } /* ขนาด Ah */
+    .table th:nth-child(5), .table td:nth-child(5) { max-width: 220px; min-width: 200px; } /* BMS */
+    .table th:nth-child(6), .table td:nth-child(6) { max-width: 100px; min-width: 90px; } /* วันรับเข้า */
+    .table th:nth-child(7), .table td:nth-child(7) { max-width: 80px; min-width: 70px; } /* อายุแบต */
+    .table th:nth-child(8), .table td:nth-child(8) { max-width: 90px; min-width: 80px; } /* สถานะ */
+    .table th:nth-child(9), .table td:nth-child(9) { max-width: 120px; min-width: 100px; } /* สถานที่ */
+    .table th:nth-child(10), .table td:nth-child(10) { max-width: 100px; min-width: 90px; } /* วันที่ติดตั้ง */
+    .table th:nth-child(11), .table td:nth-child(11) { max-width: 180px; min-width: 160px; } /* ซีเรียลรถ */
+    .table th:nth-child(12), .table td:nth-child(12) { max-width: 100px; min-width: 90px; } /* ผู้ดำเนินการ */
+    .table th:nth-child(13), .table td:nth-child(13) { max-width: 140px; min-width: 120px; } /* หมายเหตุ */
+    .table th:nth-child(14), .table td:nth-child(14) { max-width: 120px; min-width: 100px; } /* จัดการ */
+    
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.875rem;
+    }
+    
+    .status-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+    }
+    
+    .status-อยู่ในรถ { background-color: #d4edda; color: #155724; }
+    .status-พร้อมใช้ { background-color: #fff3cd; color: #856404; }
+    .status-รอซ่อม { background-color: #f8d7da; color: #721c24; }
+    .status-เสื่อมแล้ว { background-color: #e2e3e5; color: #383d41; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">
+      <img src="/images/ktpan-logo-white.png" alt="KTPAN Logo">
+    </a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/golfcart">Golfcart</a>
+      <a href="/battery">Battery</a>
+      <a href="/charger">Charger</a>
+      <a href="/location">Location</a>
+      <a href="/contract">Contract</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'Admin') { %>
+          <a href="/users">@USER</a>
+        <% } %>
+        <span style="color: white; margin-left: 20px;"> 😎 <%= user.username %></span>
+        <a href="/logout" style="margin-left: 10px; color: #fcf802;">Logout</a>
+      <% } else { %>
+        <a href="/login" style="margin-left: 20px;">เข้าสู่ระบบ</a>
+      <% } %>
+    </nav>
+  </header>
+    
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>ข้อมูลแบตเตอรี่🔋</h2>
+                    <div>
+                        <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
+                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                        <button class="btn btn-success me-2" onclick="handleImport()">➕ Import</button>
+                        <% } else { %>
+                        <button class="btn btn-success me-2" onclick="handleImport()" disabled title="คุณไม่มีสิทธิ์ในการ Import ข้อมูล">➕ Import</button>
+                        <% } %>
+                        <button class="btn btn-info me-2" onclick="handleExport()">⬇️ Export</button>
+                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBatteryModal">
+                            <i class="fas fa-plus"></i> ➕️เพิ่มแบตเตอรี่
+                        </button>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- ช่องค้นหา -->
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <div class="input-group">
+                      <span class="input-group-text">🔍</span>
+                      <input type="text" class="form-control" id="searchInput" placeholder="ค้นหาข้อมูลแบตเตอรี่ (ซีเรียล, ยี่ห้อ, BMS, สถานะ, สถานที่...)" onkeyup="searchTable()">
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <select class="form-select" id="statusFilter" onchange="searchTable()">
+                      <option value="">ทุกสถานะ</option>
+                      <option value="อยู่ในรถ">อยู่ในรถ</option>
+                      <option value="พร้อมใช้">พร้อมใช้</option>
+                      <option value="รอซ่อม">รอซ่อม</option>
+                      <option value="เสื่อมแล้ว">เสื่อมแล้ว</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <button class="btn btn-outline-secondary" onclick="clearSearch()">ล้างการค้นหา</button>
+                  </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th style="width: 60px;">ลำดับ</th>
+                                        <th>ซีเรียลแบตเตอรี่</th>
+                                        <th>ยี่ห้อ</th>
+                                        <th>ขนาด_Ah</th>
+                                        <th>BMS</th>
+                                        <th>วันรับเข้า</th>
+                                        <th>อายุแบต</th>
+                                        <th>สถานะ</th>
+                                        <th>สถานที่</th>
+                                        <th>วันที่ติดตั้ง</th>
+                                        <th>ซีเรียลรถ</th>
+                                        <th>หมายเหตุ</th>
+                                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                                        <th>การจัดการ</th>
+                                        <% } %>
+                                    </tr>
+                                </thead>
+                                <tbody id="batteryTableBody">
+                                    <!-- ข้อมูลจะถูกโหลดด้วย JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Battery Modal -->
+    <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+    <div class="modal fade" id="addBatteryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">เพิ่มแบตเตอรี่ใหม่</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addBatteryForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="ซีเรียลแบตเตอรี่" class="form-label">ซีเรียลแบตเตอรี่</label>
+                                    <input type="text" class="form-control" id="ซีเรียลแบตเตอรี่" name="ซีเรียลแบตเตอรี่" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ยี่ห้อ" class="form-label">ยี่ห้อ</label>
+                                    <input type="text" class="form-control" id="ยี่ห้อ" name="ยี่ห้อ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ขนาด_Ah" class="form-label">ขนาด_Ah</label>
+                                    <input type="number" class="form-control" id="ขนาด_Ah" name="ขนาด_Ah">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="BMS" class="form-label">BMS</label>
+                                    <input type="text" class="form-control" id="BMS" name="BMS">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="วันรับเข้า" class="form-label">วันรับเข้า</label>
+                                    <input type="date" class="form-control" id="วันรับเข้า" name="วันรับเข้า" onchange="calculateBatteryAge()">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="อายุแบต" class="form-label">อายุแบต (คำนวณอัตโนมัติ)</label>
+                                    <input type="text" class="form-control" id="อายุแบต" name="อายุแบต" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="สถานะ" class="form-label">สถานะ</label>
+                                    <select class="form-select" id="สถานะ" name="สถานะ">
+                                        <option value="">เลือกสถานะ</option>
+                                        <option value="อยู่ในรถ">อยู่ในรถ</option>
+                                        <option value="พร้อมใช้">พร้อมใช้</option>
+                                        <option value="รอซ่อม">รอซ่อม</option>
+                                        <option value="เสื่อมแล้ว">เสื่อมแล้ว</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="สถานที่" class="form-label">สถานที่</label>
+                                    <input type="text" class="form-control" id="สถานที่" name="สถานที่">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="วันที่ติดตั้ง" class="form-label">วันที่ติดตั้ง</label>
+                                    <input type="date" class="form-control" id="วันที่ติดตั้ง" name="วันที่ติดตั้ง">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ซีเรียลรถ" class="form-label">ซีเรียลรถ</label>
+                                    <input type="text" class="form-control" id="ซีเรียลรถ" name="ซีเรียลรถ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ผู้ดำเนินการ" class="form-label">ผู้ดำเนินการ</label>
+                                    <input type="text" class="form-control" id="ผู้ดำเนินการ" name="ผู้ดำเนินการ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="หมายเหตุ" class="form-label">หมายเหตุ</label>
+                                    <textarea class="form-control" id="หมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger d-none" id="addBatteryError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="addBattery()">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Edit Battery Modal -->
+    <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+    <div class="modal fade" id="editBatteryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">แก้ไขข้อมูลแบตเตอรี่</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editBatteryForm">
+                        <input type="hidden" id="editBatteryId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editซีเรียลแบตเตอรี่" class="form-label">ซีเรียลแบตเตอรี่</label>
+                                    <input type="text" class="form-control" id="editซีเรียลแบตเตอรี่" name="ซีเรียลแบตเตอรี่" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editยี่ห้อ" class="form-label">ยี่ห้อ</label>
+                                    <input type="text" class="form-control" id="editยี่ห้อ" name="ยี่ห้อ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editขนาด_Ah" class="form-label">ขนาด_Ah</label>
+                                    <input type="number" class="form-control" id="editขนาด_Ah" name="ขนาด_Ah">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editBMS" class="form-label">BMS</label>
+                                    <input type="text" class="form-control" id="editBMS" name="BMS">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editวันรับเข้า" class="form-label">วันรับเข้า</label>
+                                    <input type="date" class="form-control" id="editวันรับเข้า" name="วันรับเข้า" onchange="calculateEditBatteryAge()">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editอายุแบต" class="form-label">อายุแบต (คำนวณอัตโนมัติ)</label>
+                                    <input type="text" class="form-control" id="editอายุแบต" name="อายุแบต" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editสถานะ" class="form-label">สถานะ</label>
+                                    <select class="form-select" id="editสถานะ" name="สถานะ">
+                                        <option value="">เลือกสถานะ</option>
+                                        <option value="อยู่ในรถ">อยู่ในรถ</option>
+                                        <option value="พร้อมใช้">พร้อมใช้</option>
+                                        <option value="รอซ่อม">รอซ่อม</option>
+                                        <option value="เสื่อมแล้ว">เสื่อมแล้ว</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editสถานที่" class="form-label">สถานที่</label>
+                                    <input type="text" class="form-control" id="editสถานที่" name="สถานที่">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editวันที่ติดตั้ง" class="form-label">วันที่ติดตั้ง</label>
+                                    <input type="date" class="form-control" id="editวันที่ติดตั้ง" name="วันที่ติดตั้ง">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editซีเรียลรถ" class="form-label">ซีเรียลรถ</label>
+                                    <input type="text" class="form-control" id="editซีเรียลรถ" name="ซีเรียลรถ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editผู้ดำเนินการ" class="form-label">ผู้ดำเนินการ</label>
+                                    <input type="text" class="form-control" id="editผู้ดำเนินการ" name="ผู้ดำเนินการ">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editหมายเหตุ" class="form-label">หมายเหตุ</label>
+                                    <textarea class="form-control" id="editหมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger d-none" id="editBatteryError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="updateBattery()">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Import Modal -->
+    <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Import ข้อมูลแบตเตอรี่</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="importForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="importFile" class="form-label">เลือกไฟล์ (CSV, Excel)</label>
+                            <input type="file" class="form-control" id="importFile" name="importFile" accept=".csv,.xlsx,.xls" required>
+                            <div class="form-text">รองรับไฟล์ .csv, .xlsx, .xls</div>
+                        </div>
+                        <% if (user.role === 'Admin') { %>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="overwriteData" name="overwriteData">
+                                <label class="form-check-label" for="overwriteData">
+                                    อัปเดตข้อมูลเดิม (หากพบซีเรียลแบตเตอรี่ซ้ำ)
+                                </label>
+                                <div class="form-text text-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> หากเลือกตัวเลือกนี้ ข้อมูลเดิมจะถูกแทนที่ด้วยข้อมูลใหม่
+                                </div>
+                            </div>
+                        </div>
+                        <% } %>
+                        <div class="mb-3">
+                            <label class="form-label">ตัวอย่างรูปแบบไฟล์:</label>
+                            <div class="alert alert-info">
+                                <small>
+                                    <strong>คอลัมน์ที่ต้องมี:</strong><br>
+                                    ซีเรียลแบตเตอรี่, ยี่ห้อ, ขนาด_Ah, BMS, วันรับเข้า, อายุแบต, สถานะ, สถานที่, วันที่ติดตั้ง, ซีเรียลรถ, ผู้ดำเนินการ, หมายเหตุ
+                                    <br><br>
+                                    <strong>ตัวอย่างข้อมูล:</strong>
+                                    <table class="table table-sm table-bordered mt-2">
+                                        <thead>
+                                            <tr>
+                                                <th>ซีเรียลแบตเตอรี่</th>
+                                                <th>ยี่ห้อ</th>
+                                                <th>ขนาด_Ah</th>
+                                                <th>BMS</th>
+                                                <th>วันรับเข้า</th>
+                                                <th>สถานะ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>201120-TCC107-AH-A1-X1-0054</td>
+                                                <td>Excar</td>
+                                                <td>107</td>
+                                                <td>201119-TCC107-AH-A1-X1-0010</td>
+                                                <td>2024-01-15</td>
+                                                <td>อยู่ในรถ</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </small>
+                            </div>
+                        </div>
+                        <div class="alert alert-danger d-none" id="importError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-success" onclick="importData()">Import ข้อมูล</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ตัวแปรสำหรับการโหลดข้อมูลและ infinite scrolling
+        let isLoading = false;
+        let currentPage = 1;
+        let hasMoreData = true;
+        let allBatteries = []; // เก็บข้อมูลทั้งหมดสำหรับการค้นหา
+        let isSearchMode = false;
+        let filteredBatteries = [];
+        const itemsPerPage = 50; // เพิ่มจำนวนรายการต่อหน้า
+        let searchTimeout; // สำหรับ debouncing
+        let loadingIndicator = null;
+        let batteryCache = new Map(); // Cache สำหรับเก็บข้อมูลแบตเตอรี่
+        let lastSearchQuery = ''; // เก็บ query การค้นหาล่าสุด
+        let searchCache = new Map(); // Cache สำหรับผลการค้นหา
+        let isScrolling = false; // ป้องกันการ scroll หลายครั้ง
+
+        // โหลดข้อมูลแบตเตอรี่เมื่อหน้าเว็บโหลดเสร็จ
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        // ฟังก์ชันเริ่มต้นหน้า
+        function initializePage() {
+            setupSearchListeners();
+            setupInfiniteScroll();
+            loadBatteries(true, true);
+        }
+
+        // ตั้งค่า event listeners สำหรับการค้นหา
+        function setupSearchListeners() {
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            
+            // ใช้ debouncing สำหรับการค้นหา
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    searchTable();
+                }, 300); // รอ 300ms หลังจากผู้ใช้หยุดพิมพ์
+            });
+            
+            statusFilter.addEventListener('change', searchTable);
+        }
+
+        // ฟังก์ชันโหลดข้อมูลแบตเตอรี่แบบ pagination (ปรับปรุงประสิทธิภาพ)
+        function loadBatteries(reset = false, showLoading = true) {
+            if (isLoading) return Promise.resolve();
+            
+            if (reset) {
+                currentPage = 1;
+                hasMoreData = true;
+                const tbody = document.getElementById('batteryTableBody');
+                tbody.innerHTML = '';
+                isSearchMode = false;
+            }
+            
+            if (!hasMoreData && !reset) return Promise.resolve();
+            
+            isLoading = true;
+            
+            // แสดง loading indicator ที่ดีขึ้น
+            if (showLoading) {
+                showLoadingIndicator(currentPage === 1);
+            }
+
+            const url = `/api/battery?page=${currentPage}&limit=${itemsPerPage}`;
+            
+            return fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('ไม่สามารถโหลดข้อมูลแบตเตอรี่ได้');
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    const batteries = result.data || [];
+                    const pagination = result.pagination || {};
+                    
+                    // อัปเดตสถานะ pagination
+                    hasMoreData = pagination.hasNextPage || false;
+                    
+                    const tbody = document.getElementById('batteryTableBody');
+                    
+                    // ล้างข้อความโหลดถ้าเป็นหน้าแรก
+                    if (currentPage === 1) {
+                        tbody.innerHTML = '';
+                    }
+
+                    if (batteries.length === 0 && currentPage === 1) {
+                        tbody.innerHTML = '<tr><td colspan="13" class="text-center">ไม่มีข้อมูลแบตเตอรี่</td></tr>';
+                        return;
+                    }
+
+                    // ใช้ DocumentFragment เพื่อปรับปรุงประสิทธิภาพ
+                    const fragment = document.createDocumentFragment();
+                    
+                    batteries.forEach((battery, index) => {
+                        const globalIndex = ((currentPage - 1) * itemsPerPage) + index + 1;
+                        const row = createBatteryRow(battery, globalIndex);
+                        fragment.appendChild(row);
+                    });
+                    
+                    tbody.appendChild(fragment);
+                    currentPage++;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const tbody = document.getElementById('batteryTableBody');
+                    if (currentPage === 1) {
+                        tbody.innerHTML = '<tr><td colspan="13" class="text-center text-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>';
+                    }
+                })
+                .finally(() => {
+                    isLoading = false;
+                    hideLoadingIndicator();
+                });
+        }
+
+        // ฟังก์ชันสร้างแถวข้อมูลแบตเตอรี่ (แยกออกมาเพื่อใช้ซ้ำ)
+        function createBatteryRow(battery, globalIndex) {
+            const userRole = '<%= user.role %>';
+            const tr = document.createElement('tr');
+            
+            // คำนวณอายุแบตเตอรี่
+            let batteryAge = battery.อายุแบต || '-';
+            if (!batteryAge || batteryAge === '' || batteryAge === '-') {
+                if (battery.วันรับเข้า) {
+                    const receivedDate = new Date(battery.วันรับเข้า);
+                    const currentDate = new Date();
+                    const diffTime = currentDate - receivedDate;
+                    const diffMonths = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 30.44));
+                    batteryAge = diffMonths >= 0 ? `${diffMonths} เดือน` : '-';
+                }
+            }
+            
+            // สร้าง action buttons
+            let actionButtons = '';
+            if (userRole === 'Officer' || userRole === 'Admin') {
+                actionButtons = `
+                    <td>
+                        <button class="btn btn-sm btn-warning me-1" onclick="editBattery('${battery.ซีเรียลแบตเตอรี่}')">แก้ไข</button>
+                        ${userRole === 'Admin' ? `<button class="btn btn-sm btn-danger" onclick="deleteBattery('${battery.ซีเรียลแบตเตอรี่}')">ลบ</button>` : ''}
+                    </td>
+                `;
+            }
+            
+            tr.innerHTML = `
+                <td>${globalIndex}</td>
+                <td title="${battery.ซีเรียลแบตเตอรี่ || ''}">${battery.ซีเรียลแบตเตอรี่ || ''}</td>
+                <td title="${battery.ยี่ห้อ || ''}">${battery.ยี่ห้อ || ''}</td>
+                <td title="${battery.ขนาด_Ah || ''}">${battery.ขนาด_Ah || ''}</td>
+                <td title="${battery.BMS || ''}">${battery.BMS || ''}</td>
+                <td title="${battery.วันรับเข้า || ''}">${battery.วันรับเข้า || ''}</td>
+                <td title="${batteryAge}">${batteryAge}</td>
+                <td title="${battery.สถานะ || ''}">${battery.สถานะ || ''}</td>
+                <td title="${battery.สถานที่ || ''}">${battery.สถานที่ || ''}</td>
+                <td title="${battery.วันที่ติดตั้ง || ''}">${battery.วันที่ติดตั้ง || ''}</td>
+                <td title="${battery.ซีเรียลรถ || ''}">${battery.ซีเรียลรถ || ''}</td>
+                <td title="${battery.หมายเหตุ || ''}">${battery.หมายเหตุ || ''}</td>
+                ${actionButtons}
+            `;
+            
+            return tr;
+        }
+
+        // ฟังก์ชันแสดง loading indicator
+        function showLoadingIndicator(isFirstLoad = false) {
+            const tbody = document.getElementById('batteryTableBody');
+            
+            if (isFirstLoad) {
+                tbody.innerHTML = '<tr><td colspan="13" class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">กำลังโหลด...</span></div></td></tr>';
+            } else {
+                // สำหรับ infinite scroll
+                if (!loadingIndicator) {
+                    loadingIndicator = document.createElement('tr');
+                    loadingIndicator.innerHTML = '<td colspan="13" class="text-center"><div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">กำลังโหลดเพิ่มเติม...</span></div></td>';
+                    loadingIndicator.id = 'loadingIndicator';
+                }
+                tbody.appendChild(loadingIndicator);
+            }
+        }
+
+        // ฟังก์ชันซ่อน loading indicator
+        function hideLoadingIndicator() {
+            const indicator = document.getElementById('loadingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+            loadingIndicator = null;
+        }
+
+        // ฟังก์ชัน infinite scrolling (ปรับปรุงประสิทธิภาพ)
+        function setupInfiniteScroll() {
+            let scrollTimeout;
+            
+            window.addEventListener('scroll', function() {
+                if (isScrolling || isSearchMode) return;
+                
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(function() {
+                    if (!isSearchMode && !isLoading && hasMoreData) {
+                        const scrollPosition = window.innerHeight + window.scrollY;
+                        const documentHeight = document.body.offsetHeight;
+                        
+                        // โหลดข้อมูลเพิ่มเมื่อเลื่อนใกล้ถึงท้ายหน้า (ลดระยะห่างเหลือ 600px)
+                        if (scrollPosition >= documentHeight - 600) {
+                            isScrolling = true;
+                            loadBatteries(false, true).finally(() => {
+                                isScrolling = false;
+                            });
+                        }
+                    }
+                }, 30); // ลดเวลา timeout เพื่อให้ responsive มากขึ้น
+            }, { passive: true }); // ใช้ passive listener เพื่อประสิทธิภาพ
+        }
+
+        // ฟังก์ชันโหลดข้อมูลทั้งหมดสำหรับการค้นหา (ปรับปรุงด้วย cache)
+        function loadAllBatteriesForSearch() {
+            const cacheKey = 'all_batteries';
+            
+            // ตรวจสอบ cache ก่อน
+            if (batteryCache.has(cacheKey)) {
+                const cachedData = batteryCache.get(cacheKey);
+                // ตรวจสอบว่าข้อมูลใน cache ยังใหม่อยู่หรือไม่ (5 นาที)
+                if (Date.now() - cachedData.timestamp < 300000) {
+                    allBatteries = cachedData.data;
+                    return Promise.resolve(allBatteries);
+                }
+            }
+            
+            return fetch('/api/battery/search')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('ไม่สามารถโหลดข้อมูลแบตเตอรี่ได้');
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    allBatteries = result.data || result || [];
+                    
+                    // เก็บข้อมูลใน cache พร้อม timestamp
+                    batteryCache.set(cacheKey, {
+                        data: allBatteries,
+                        timestamp: Date.now()
+                    });
+                    
+                    return allBatteries;
+                })
+                .catch(error => {
+                    console.error('Error loading all batteries:', error);
+                    return [];
+                });
+        }
+
+        // ฟังก์ชันล้าง cache เมื่อมีการเปลี่ยนแปลงข้อมูล
+        function clearBatteryCache() {
+            batteryCache.clear();
+            searchCache.clear();
+            lastSearchQuery = '';
+        }
+
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        // ฟังก์ชันเพิ่มแบตเตอรี่
+        function addBattery() {
+            const form = document.getElementById('addBatteryForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+
+            fetch('/api/battery', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
+            .then(result => {
+                alert('เพิ่มแบตเตอรี่เรียบร้อย');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addBatteryModal'));
+                modal.hide();
+                form.reset();
+                clearBatteryCache(); // ล้าง cache
+                loadBatteries(true, true); // โหลดข้อมูลใหม่
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const errorDiv = document.getElementById('addBatteryError');
+                errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการเพิ่มข้อมูล';
+                errorDiv.classList.remove('d-none');
+            });
+        }
+
+        // ฟังก์ชันแก้ไขแบตเตอรี่
+        function editBattery(serial) {
+            fetch(`/api/battery/serial/${serial}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('ไม่สามารถโหลดข้อมูลแบตเตอรี่ได้');
+                    }
+                    return response.json();
+                })
+                .then(battery => {
+                    // เติมข้อมูลในฟอร์มแก้ไข
+                    document.getElementById('editBatteryId').value = battery.ซีเรียลแบตเตอรี่;
+                    document.getElementById('editซีเรียลแบตเตอรี่').value = battery.ซีเรียลแบตเตอรี่ || '';
+                    document.getElementById('editยี่ห้อ').value = battery.ยี่ห้อ || '';
+                    document.getElementById('editขนาด_Ah').value = battery.ขนาด_Ah || '';
+                    document.getElementById('editBMS').value = battery.BMS || '';
+                    document.getElementById('editวันรับเข้า').value = battery.วันรับเข้า || '';
+                    // คำนวณอายุแบตเตอรี่อัตโนมัติเมื่อโหลดข้อมูล
+                    calculateEditBatteryAge();
+                    document.getElementById('editสถานะ').value = battery.สถานะ || '';
+                    document.getElementById('editสถานที่').value = battery.สถานที่ || '';
+                    document.getElementById('editวันที่ติดตั้ง').value = battery.วันที่ติดตั้ง || '';
+                    document.getElementById('editซีเรียลรถ').value = battery.ซีเรียลรถ || '';
+                    document.getElementById('editผู้ดำเนินการ').value = battery.ผู้ดำเนินการ || '';
+                    document.getElementById('editหมายเหตุ').value = battery.หมายเหตุ || '';
+                    
+                    // เปิด Modal แก้ไข
+                    const modal = new bootstrap.Modal(document.getElementById('editBatteryModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+                });
+        }
+
+        // ฟังก์ชันอัปเดตแบตเตอรี่
+        function updateBattery() {
+            const form = document.getElementById('editBatteryForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            const serial = document.getElementById('editBatteryId').value;
+
+            fetch(`/api/battery/serial/${serial}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
+            .then(result => {
+                alert('อัปเดตแบตเตอรี่เรียบร้อย');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('editBatteryModal'));
+                modal.hide();
+                clearBatteryCache(); // ล้าง cache
+                loadBatteries(true, true); // โหลดข้อมูลใหม่
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const errorDiv = document.getElementById('editBatteryError');
+                errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการอัปเดตข้อมูล';
+                errorDiv.classList.remove('d-none');
+            });
+        }
+        <% } %>
+
+        <% if (user.role === 'Admin') { %>
+        // ฟังก์ชันลบแบตเตอรี่
+        function deleteBattery(serial) {
+            if (confirm('คุณแน่ใจหรือไม่ที่จะลบแบตเตอรี่นี้?')) {
+                fetch(`/api/battery/serial/${serial}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => { throw err; });
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    alert('ลบแบตเตอรี่เรียบร้อย');
+                    clearBatteryCache(); // ล้าง cache
+                    loadBatteries(true, true); // โหลดข้อมูลใหม่
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('เกิดข้อผิดพลาดในการลบข้อมูล');
+                });
+            }
+        }
+        <% } %>
+
+        // ฟังก์ชัน Import สำหรับหน้า battery
+        function handleImport() {
+            <% if (user.role !== 'Admin' && user.role !== 'Officer') { %>
+                alert('คุณไม่มีสิทธิ์ในการ Import ข้อมูล');
+                return;
+            <% } %>
+            
+            const modal = new bootstrap.Modal(document.getElementById('importModal'));
+            modal.show();
+        }
+
+        // ฟังก์ชัน Import ข้อมูลแบตเตอรี่
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('กรุณาเลือกไฟล์');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            <% if (user.role === 'Admin') { %>
+            // เพิ่มตัวเลือกการอัปเดตข้อมูลเดิม
+            const overwriteCheckbox = document.getElementById('overwriteData');
+            if (overwriteCheckbox && overwriteCheckbox.checked) {
+                formData.append('overwrite', 'true');
+            } else {
+                formData.append('overwrite', 'false');
+            }
+            <% } else { %>
+            formData.append('overwrite', 'false');
+            <% } %>
+
+            // แสดง loading
+            const importButton = document.querySelector('#importModal .btn-success');
+            const originalText = importButton.textContent;
+            importButton.textContent = 'กำลัง Import...';
+            importButton.disabled = true;
+
+            fetch('/api/battery/import', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
+            .then(result => {
+                let message = result.message || 'Import เสร็จสิ้น';
+                if (result.imported !== undefined) {
+                    message += `\nเพิ่มข้อมูลสำเร็จ: ${result.imported} รายการ`;
+                }
+                if (result.updated !== undefined && result.updated > 0) {
+                    message += `\nอัปเดตข้อมูลสำเร็จ: ${result.updated} รายการ`;
+                }
+                if (result.skipped !== undefined && result.skipped > 0) {
+                    message += `\nข้ามข้อมูล: ${result.skipped} รายการ`;
+                }
+                if (result.errors && result.errors.length > 0) {
+                    message += `\nข้อผิดพลาด: ${result.errors.length} รายการ`;
+                    console.log('Import errors:', result.errors);
+                }
+                alert(message);
+                const modal = bootstrap.Modal.getInstance(document.getElementById('importModal'));
+                modal.hide();
+                document.getElementById('importForm').reset();
+                clearBatteryCache(); // ล้าง cache
+                loadBatteries(true, true); // โหลดข้อมูลใหม่
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const errorDiv = document.getElementById('importError');
+                errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการ Import ข้อมูล';
+                errorDiv.classList.remove('d-none');
+            })
+            .finally(() => {
+                // คืนค่า button
+                importButton.textContent = originalText;
+                importButton.disabled = false;
+            });
+        }
+
+        // ฟังก์ชัน Export สำหรับหน้า battery
+        function handleExport() {
+            // สร้างชื่อไฟล์อัตโนมัติตามรูปแบบ battery + ddmmyy
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = String(now.getFullYear()).slice(-2);
+            const dateStr = day + month + year;
+            const filename = 'battery' + dateStr;
+            
+            window.location.href = `/export/battery?filename=${filename}`;
+        }
+
+        // ฟังก์ชันค้นหาและกรองข้อมูลในตาราง (ปรับปรุงประสิทธิภาพด้วย cache)
+        function searchTable() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            // ล้าง timeout ก่อนหน้า
+            clearTimeout(searchTimeout);
+            
+            if (!searchInput && !statusFilter) {
+                // ถ้าไม่มีการค้นหา ให้กลับไปใช้ pagination ปกติ
+                isSearchMode = false;
+                lastSearchQuery = '';
+                loadBatteries(true, true);
+                return;
+            }
+            
+            // สร้าง query key สำหรับ cache
+            const queryKey = `${searchInput}|${statusFilter}`;
+            
+            // ตรวจสอบว่าเป็น query เดิมหรือไม่
+            if (queryKey === lastSearchQuery) {
+                return;
+            }
+            
+            lastSearchQuery = queryKey;
+            
+            // ตรวจสอบ cache ก่อน
+            if (searchCache.has(queryKey)) {
+                const cachedResults = searchCache.get(queryKey);
+                isSearchMode = true;
+                filteredBatteries = cachedResults;
+                renderSearchResults(cachedResults);
+                return;
+            }
+            
+            // เข้าสู่โหมดค้นหา
+            isSearchMode = true;
+            
+            // แสดง loading
+            const tbody = document.getElementById('batteryTableBody');
+            showSearchLoading();
+            
+            // สร้าง URL สำหรับการค้นหา
+            const searchParams = new URLSearchParams();
+            if (searchInput) searchParams.append('search', searchInput);
+            if (statusFilter) searchParams.append('status', statusFilter);
+            
+            // ใช้ AbortController เพื่อยกเลิก request ก่อนหน้า
+            if (window.currentSearchController) {
+                window.currentSearchController.abort();
+            }
+            window.currentSearchController = new AbortController();
+            
+            fetch(`/api/battery/search?${searchParams.toString()}`, {
+                signal: window.currentSearchController.signal
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('ไม่สามารถค้นหาข้อมูลได้');
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    const batteries = result.data || result || [];
+                    filteredBatteries = batteries;
+                    
+                    // เก็บผลลัพธ์ใน cache (จำกัดขนาด cache)
+                    if (searchCache.size >= 10) {
+                        const firstKey = searchCache.keys().next().value;
+                        searchCache.delete(firstKey);
+                    }
+                    searchCache.set(queryKey, batteries);
+                    
+                    renderSearchResults(batteries);
+                })
+                .catch(error => {
+                    if (error.name !== 'AbortError') {
+                        console.error('Error:', error);
+                        tbody.innerHTML = '<tr><td colspan="13" class="text-center text-danger">เกิดข้อผิดพลาดในการค้นหา</td></tr>';
+                    }
+                })
+                .finally(() => {
+                    window.currentSearchController = null;
+                });
+        }
+
+        // ฟังก์ชันแสดงผลลัพธ์การค้นหา
+        function renderSearchResults(batteries) {
+            const tbody = document.getElementById('batteryTableBody');
+            tbody.innerHTML = '';
+            
+            if (batteries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="13" class="text-center">ไม่พบข้อมูลที่ค้นหา</td></tr>';
+                return;
+            }
+            
+            // ใช้ DocumentFragment เพื่อปรับปรุงประสิทธิภาพ
+            const fragment = document.createDocumentFragment();
+            
+            batteries.forEach((battery, index) => {
+                const globalIndex = index + 1;
+                const row = createBatteryRow(battery, globalIndex);
+                fragment.appendChild(row);
+            });
+            
+            tbody.appendChild(fragment);
+        }
+
+        // ฟังก์ชันแสดง loading สำหรับการค้นหา
+        function showSearchLoading() {
+            const tbody = document.getElementById('batteryTableBody');
+            tbody.innerHTML = '<tr><td colspan="13" class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">กำลังค้นหา...</span></div></td></tr>';
+        }
+
+        // ฟังก์ชันล้างการค้นหา (ปรับปรุงให้ล้าง cache)
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            isSearchMode = false;
+            lastSearchQuery = '';
+            filteredBatteries = [];
+            
+            // ล้าง search cache
+            searchCache.clear();
+            
+            // ยกเลิก request ที่กำลังทำงาน
+            if (window.currentSearchController) {
+                window.currentSearchController.abort();
+                window.currentSearchController = null;
+            }
+            
+            loadBatteries(true, true);
+        }
+
+        // ฟังก์ชันคำนวณอายุแบตเตอรี่สำหรับฟอร์มเพิ่มข้อมูล
+        function calculateBatteryAge() {
+            const receivedDateInput = document.getElementById('วันรับเข้า');
+            const ageInput = document.getElementById('อายุแบต');
+            
+            if (receivedDateInput.value) {
+                const receivedDate = new Date(receivedDateInput.value);
+                const currentDate = new Date();
+                const diffTime = currentDate - receivedDate;
+                const diffMonths = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 30.44)); // ใช้ 30.44 วันต่อเดือนเฉลี่ย
+                
+                if (diffMonths >= 0) {
+                    ageInput.value = `${diffMonths} เดือน`;
+                } else {
+                    ageInput.value = '-';
+                }
+            } else {
+                ageInput.value = '';
+            }
+        }
+
+
+
+        // ฟังก์ชันคำนวณอายุแบตเตอรี่สำหรับฟอร์มแก้ไขข้อมูล
+        function calculateEditBatteryAge() {
+            const receivedDateInput = document.getElementById('editวันรับเข้า');
+            const ageInput = document.getElementById('editอายุแบต');
+            
+            if (receivedDateInput.value) {
+                const receivedDate = new Date(receivedDateInput.value);
+                const currentDate = new Date();
+                const diffTime = currentDate - receivedDate;
+                const diffMonths = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 30.44)); // ใช้ 30.44 วันต่อเดือนเฉลี่ย
+                
+                if (diffMonths >= 0) {
+                    ageInput.value = `${diffMonths} เดือน`;
+                } else {
+                    ageInput.value = '-';
+                }
+            } else {
+                ageInput.value = '';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>จัดการผู้ใช้ - Golfcart Tracking App</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/styles/style.css" />
+  <style>
+    body {
+        margin: 0;
+        font-family: 'Kanit', sans-serif;
+        background-color: #f8f9fa;
+      }
+      header {
+      background: linear-gradient(135deg, #001f4d 0%, #003875 50%, #001f4d 100%); /* navyblue gradient */
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    header img {
+      height: 40px;
+    }
+
+    nav a {
+      color: white;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: auto;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+
+    .quick-links {
+      margin-top: 1rem;
+    }
+
+    .quick-links a {
+      display: inline-block;
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .quick-links a:hover {
+      background-color: #0056b3;
+    }
+
+    .action-section {
+      margin: 2rem auto;
+    }
+
+    .action-section label {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-section select,
+    .action-section button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1rem;
+      text-align: center;
+      background-color: #e9e9e9;
+      font-size: 0.9rem;
+    }
+
+    /* Table styling for single-line display and better fitting */
+    .table {
+      font-size: 0.85rem;
+    }
+    
+    .table th,
+    .table td {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0.5rem;
+      vertical-align: middle;
+    }
+    
+    /* Column width adjustments */
+    .table th:nth-child(1), .table td:nth-child(1) { /* ID */
+      max-width: 80px;
+      min-width: 60px;
+    }
+    
+    .table th:nth-child(2), .table td:nth-child(2) { /* User name */
+      max-width: 150px;
+      min-width: 120px;
+    }
+    
+    .table th:nth-child(3), .table td:nth-child(3) { /* Rule */
+      max-width: 100px;
+      min-width: 80px;
+    }
+    
+    .table th:nth-child(4), .table td:nth-child(4) { /* Manage */
+      max-width: 150px;
+      min-width: 120px;
+    }
+    
+    /* Container and table responsive adjustments */
+    .table-responsive {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding: 1rem;
+    }
+    
+    /* Button styling */
+    .btn-edit {
+      background-color: #ffc107;
+      color: #212529;
+      border: 1px solid #ffc107;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      margin-right: 0.25rem;
+    }
+    
+    .btn-edit:hover {
+      background-color: #e0a800;
+      border-color: #d39e00;
+    }
+    
+    .btn-delete {
+      background-color: #dc3545;
+      color: white;
+      border: 1px solid #dc3545;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+    }
+    
+    .btn-delete:hover {
+      background-color: #c82333;
+      border-color: #bd2130;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">
+      <img src="/images/ktpan-logo-white.png" alt="KTPAN Logo">
+    </a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/golfcart">Golfcart</a>
+      <a href="/battery">Battery</a>
+      <a href="/charger">Charger</a>
+      <a href="/location">Location</a>
+      <a href="/contract">Contract</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'Admin') { %>
+          <a href="/users">@USER</a>
+        <% } %>
+        <span style="color: white; margin-left: 20px;"> 😎 <%= user.username %></span>
+        <a href="/logout" style="margin-left: 10px; color: #fcf802;">Logout</a>
+      <% } else { %>
+        <a href="/login" style="margin-left: 20px;">เข้าสู่ระบบ</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>@USER👥</h2>
+      <div>
+        <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+          ➕️เพิ่มผู้ใช้ใหม่
+        </button>
+      </div>
+    </div>
+    
+    <!-- Search and Filter Section -->
+    <div class="row mb-3">
+      <div class="col-md-8">
+        <input type="text" class="form-control" id="searchInput" placeholder="ค้นหาผู้ใช้ (ชื่อผู้ใช้, บทบาท...)" onkeyup="searchUsers()">
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" id="roleFilter" onchange="searchUsers()">
+          <option value="">ทุกบทบาท</option>
+          <option value="Admin">Admin</option>
+          <option value="Officer">Officer</option>
+          <option value="User">User</option>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-outline-secondary" onclick="clearSearch()" title="ล้างการค้นหา">🗑️</button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>User name</th>
+            <th>Rule</th>
+            <th>Manage</th>
+          </tr>
+        </thead>
+        <tbody id="userTableBody">
+          <!-- ข้อมูลผู้ใช้จะถูกเพิ่มที่นี่ด้วย JavaScript -->
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" style="display: none; text-align: center; padding: 20px;">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">กำลังโหลด...</span>
+      </div>
+      <p class="mt-2">กำลังโหลดข้อมูล...</p>
+    </div>
+  </div>
+
+  <!-- Modal เพิ่มผู้ใช้ -->
+  <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addUserModalLabel">เพิ่มผู้ใช้ใหม่</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addUserForm">
+            <div class="mb-3">
+              <label for="username" class="form-label">ชื่อผู้ใช้</label>
+              <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">รหัสผ่าน</label>
+              <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <div class="mb-3">
+              <label for="role" class="form-label">บทบาท</label>
+              <select class="form-select" id="role" name="role" required>
+                <option value="">เลือกบทบาท</option>
+                <option value="Admin">Admin</option>
+                <option value="Officer">Officer</option>
+                <option value="User">User</option>
+              </select>
+            </div>
+            <div class="alert alert-danger d-none" id="addUserError"></div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+              <button type="submit" class="btn btn-primary">บันทึก</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขผู้ใช้ -->
+  <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editUserModalLabel">แก้ไขข้อมูลผู้ใช้</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editUserForm">
+            <input type="hidden" id="editUserId" name="id">
+            <div class="mb-3">
+              <label for="editUsername" class="form-label">ชื่อผู้ใช้</label>
+              <input type="text" class="form-control" id="editUsername" name="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="editPassword" class="form-label">รหัสผ่าน (เว้นว่างถ้าไม่ต้องการเปลี่ยน)</label>
+              <input type="password" class="form-control" id="editPassword" name="password">
+            </div>
+            <div class="mb-3">
+              <label for="editRole" class="form-label">บทบาท</label>
+              <select class="form-select" id="editRole" name="role" required>
+                <option value="Admin">Admin</option>
+                <option value="Officer">Officer</option>
+                <option value="User">User</option>
+              </select>
+            </div>
+            <div class="alert alert-danger d-none" id="editUserError"></div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+              <button type="submit" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ยืนยันการลบ -->
+  <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteUserModalLabel">ยืนยันการลบผู้ใช้</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>คุณแน่ใจหรือไม่ว่าต้องการลบผู้ใช้ <span id="deleteUserName"></span>?</p>
+          <div class="alert alert-danger d-none" id="deleteUserError"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">ยืนยันการลบ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ตัวแปรเก็บ ID ของผู้ใช้ที่จะลบ
+    let userIdToDelete = null;
+
+    // ตัวแปรสำหรับ infinite scrolling และ cache
+    let currentPage = 1;
+    let isLoading = false;
+    let hasMoreData = true;
+    let currentSearch = '';
+    let currentRole = '';
+    const limit = 50; // เพิ่มจำนวนรายการต่อหน้า
+    let searchTimeout; // สำหรับ debouncing
+    let loadingIndicator = null;
+    let userCache = new Map(); // Cache สำหรับเก็บข้อมูลผู้ใช้
+    let lastSearchQuery = ''; // เก็บ query การค้นหาล่าสุด
+    let searchCache = new Map(); // Cache สำหรับผลการค้นหา
+    let isScrolling = false; // ป้องกันการ scroll หลายครั้ง
+    let isSearchMode = false;
+
+    // โหลดข้อมูลผู้ใช้เมื่อโหลดหน้า
+    document.addEventListener('DOMContentLoaded', function() {
+      initializePage();
+    });
+
+    // ฟังก์ชันเริ่มต้นหน้า
+    function initializePage() {
+      setupSearchListeners();
+      setupInfiniteScroll();
+      loadUsers(1, '', '', false, true);
+    }
+
+    // ตั้งค่า event listeners สำหรับการค้นหา
+    function setupSearchListeners() {
+      const searchInput = document.getElementById('searchInput');
+      const roleFilter = document.getElementById('roleFilter');
+      
+      // ใช้ debouncing สำหรับการค้นหา
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          searchUsers();
+        }, 300); // รอ 300ms หลังจากผู้ใช้หยุดพิมพ์
+      });
+      
+      roleFilter.addEventListener('change', searchUsers);
+    }
+
+    // ฟังก์ชันโหลดข้อมูลผู้ใช้แบบ pagination (ปรับปรุงประสิทธิภาพ)
+    async function loadUsers(page = 1, search = '', role = '', append = true, showLoading = true) {
+      if (isLoading) return Promise.resolve();
+      
+      if (!append || page === 1) {
+        currentPage = 1;
+        hasMoreData = true;
+        const tbody = document.getElementById('userTableBody');
+        tbody.innerHTML = '';
+        isSearchMode = false;
+      }
+      
+      if (!hasMoreData && append) return Promise.resolve();
+      
+      isLoading = true;
+      
+      // แสดง loading indicator ที่ดีขึ้น
+      if (showLoading) {
+        showLoadingIndicator(page === 1);
+      }
+      
+      try {
+        const params = new URLSearchParams({
+          page: page,
+          limit: limit,
+          search: search,
+          role: role
+        });
+        
+        const response = await fetch(`/api/users?${params}`);
+        if (!response.ok) {
+          throw new Error('ไม่สามารถโหลดข้อมูลผู้ใช้ได้');
+        }
+        
+        const data = await response.json();
+        const users = data.users || data;
+        
+        // อัปเดตสถานะ pagination
+        hasMoreData = users.length === limit;
+        
+        const tbody = document.getElementById('userTableBody');
+        
+        // ล้างข้อความโหลดถ้าเป็นหน้าแรก
+        if (page === 1) {
+          tbody.innerHTML = '';
+        }
+        
+        if (users.length === 0 && page === 1) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center">ไม่มีข้อมูลผู้ใช้</td></tr>';
+          return;
+        }
+        
+        // ใช้ DocumentFragment เพื่อปรับปรุงประสิทธิภาพ
+        const fragment = document.createDocumentFragment();
+        
+        users.forEach(user => {
+          const row = createUserRow(user);
+          fragment.appendChild(row);
+        });
+        
+        tbody.appendChild(fragment);
+        currentPage = page + 1;
+        currentSearch = search;
+        currentRole = role;
+        
+      } catch (error) {
+        console.error('Error:', error);
+        const tbody = document.getElementById('userTableBody');
+        if (page === 1) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>';
+        }
+      } finally {
+        isLoading = false;
+        hideLoadingIndicator();
+      }
+    }
+
+    // ฟังก์ชันสร้างแถวตาราง
+    function createUserRow(user) {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td title="${user.id}">${user.id}</td>
+        <td title="${user.username}">${user.username}</td>
+        <td title="${user.role}">${user.role}</td>
+        <td title="จัดการข้อมูลผู้ใช้">
+          <button class="btn btn-edit" onclick="openEditModal(${user.id}, '${user.username}', '${user.role}')">แก้ไข</button>
+          <button class="btn btn-delete" onclick="openDeleteModal(${user.id}, '${user.username}')">ลบ</button>
+        </td>
+      `;
+      return row;
+    }
+
+    // ฟังก์ชันแสดง loading indicator
+    function showLoadingIndicator(isFirstLoad = false) {
+      const tbody = document.getElementById('userTableBody');
+      
+      if (isFirstLoad) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">กำลังโหลด...</span></div></td></tr>';
+      } else {
+        // สำหรับ infinite scroll
+        if (!loadingIndicator) {
+          loadingIndicator = document.createElement('tr');
+          loadingIndicator.innerHTML = '<tr><td colspan="4" class="text-center"><div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">กำลังโหลดเพิ่มเติม...</span></div></td></tr>';
+          loadingIndicator.id = 'loadingIndicator';
+        }
+        tbody.appendChild(loadingIndicator);
+      }
+    }
+
+    // ฟังก์ชันซ่อน loading indicator
+    function hideLoadingIndicator() {
+      const indicator = document.getElementById('loadingIndicator');
+      if (indicator) {
+        indicator.remove();
+      }
+      loadingIndicator = null;
+    }
+
+    // ฟังก์ชัน infinite scrolling (ปรับปรุงประสิทธิภาพ)
+    function setupInfiniteScroll() {
+      let scrollTimeout;
+      
+      window.addEventListener('scroll', function() {
+        if (isScrolling || isSearchMode) return;
+        
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(function() {
+          if (!isSearchMode && !isLoading && hasMoreData) {
+            const scrollPosition = window.innerHeight + window.scrollY;
+            const documentHeight = document.body.offsetHeight;
+            
+            // โหลดข้อมูลเพิ่มเมื่อเลื่อนใกล้ถึงท้ายหน้า (ลดระยะห่างเหลือ 600px)
+            if (scrollPosition >= documentHeight - 600) {
+              isScrolling = true;
+              loadUsers(currentPage, currentSearch, currentRole, true, true).finally(() => {
+                isScrolling = false;
+              });
+            }
+          }
+        }, 30); // ลดเวลา timeout เพื่อให้ responsive มากขึ้น
+      }, { passive: true }); // ใช้ passive listener เพื่อประสิทธิภาพ
+    }
+
+    // ฟังก์ชันค้นหาผู้ใช้ (ปรับปรุงด้วย cache)
+    function searchUsers() {
+      const searchInput = document.getElementById('searchInput').value.toLowerCase().trim();
+      const roleFilter = document.getElementById('roleFilter').value;
+      
+      // ล้าง timeout ก่อนหน้า
+      clearTimeout(searchTimeout);
+      
+      if (!searchInput && !roleFilter) {
+        // ถ้าไม่มีการค้นหา ให้กลับไปใช้ pagination ปกติ
+        isSearchMode = false;
+        lastSearchQuery = '';
+        loadUsers(1, '', '', false, true);
+        return;
+      }
+      
+      // สร้าง query key สำหรับ cache
+      const queryKey = `${searchInput}|${roleFilter}`;
+      
+      // ตรวจสอบว่าเป็น query เดิมหรือไม่
+      if (queryKey === lastSearchQuery) {
+        return;
+      }
+      
+      lastSearchQuery = queryKey;
+      isSearchMode = true;
+      hasMoreData = true;
+      loadUsers(1, searchInput, roleFilter, false, true);
+    }
+
+    // ฟังก์ชันล้างการค้นหา (ปรับปรุงให้ล้าง cache)
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('roleFilter').value = '';
+      isSearchMode = false;
+      lastSearchQuery = '';
+      
+      // ล้าง search cache
+      searchCache.clear();
+      
+      hasMoreData = true;
+      loadUsers(1, '', '', false, true);
+    }
+
+    // ฟังก์ชันล้าง cache เมื่อมีการเปลี่ยนแปลงข้อมูล
+    function clearUserCache() {
+      userCache.clear();
+      searchCache.clear();
+      lastSearchQuery = '';
+    }
+
+    // เพิ่มผู้ใช้ใหม่
+    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+      const errorElement = document.getElementById('addUserError');
+      
+      // ตรวจสอบข้อมูล
+      if (!username || !password || !role) {
+        errorElement.textContent = 'กรุณากรอกข้อมูลให้ครบถ้วน';
+        errorElement.classList.remove('d-none');
+        return;
+      }
+      
+      // ส่งข้อมูลไปยัง API
+      fetch('/api/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password, role }),
+      })
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(data => {
+            throw new Error(data.error || 'เกิดข้อผิดพลาดในการเพิ่มผู้ใช้');
+          });
+        }
+        return response.json();
+      })
+      .then(data => {
+        // รีเซ็ตฟอร์มและปิด Modal
+        document.getElementById('addUserForm').reset();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
+        modal.hide();
+        
+        // ล้าง cache และโหลดข้อมูลผู้ใช้ใหม่
+        clearUserCache();
+        loadUsers(1, '', '', false, true);
+        
+        // แสดงข้อความสำเร็จ
+        alert('เพิ่มผู้ใช้เรียบร้อยแล้ว');
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        errorElement.textContent = error.message;
+        errorElement.classList.remove('d-none');
+      });
+    });
+
+    // เปิด Modal แก้ไขผู้ใช้
+    function openEditModal(id, username, role) {
+      document.getElementById('editUserId').value = id;
+      document.getElementById('editUsername').value = username;
+      document.getElementById('editPassword').value = ''; // รีเซ็ตรหัสผ่าน
+      document.getElementById('editRole').value = role;
+      document.getElementById('editUserError').classList.add('d-none');
+      
+      const editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
+      editModal.show();
+    }
+
+    // แก้ไขข้อมูลผู้ใช้
+    document.getElementById('editUserForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('editUserId').value;
+      const username = document.getElementById('editUsername').value;
+      const password = document.getElementById('editPassword').value;
+      const role = document.getElementById('editRole').value;
+      const errorElement = document.getElementById('editUserError');
+      
+      // ตรวจสอบข้อมูล
+      if (!username || !role) {
+        errorElement.textContent = 'กรุณากรอกชื่อผู้ใช้และเลือกบทบาท';
+        errorElement.classList.remove('d-none');
+        return;
+      }
+      
+      // สร้างข้อมูลที่จะส่ง
+      const userData = { username, role };
+      if (password) {
+        userData.password = password;
+      }
+      
+      // ส่งข้อมูลไปยัง API
+      fetch(`/api/users/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData),
+      })
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(data => {
+            throw new Error(data.error || 'เกิดข้อผิดพลาดในการแก้ไขข้อมูลผู้ใช้');
+          });
+        }
+        return response.json();
+      })
+      .then(data => {
+        // ปิด Modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('editUserModal'));
+        modal.hide();
+        
+        // ล้าง cache และโหลดข้อมูลผู้ใช้ใหม่
+        clearUserCache();
+        loadUsers(1, '', '', false, true);
+        
+        // แสดงข้อความสำเร็จ
+        alert('แก้ไขข้อมูลผู้ใช้เรียบร้อยแล้ว');
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        errorElement.textContent = error.message;
+        errorElement.classList.remove('d-none');
+      });
+    });
+
+    // เปิด Modal ยืนยันการลบ
+    function openDeleteModal(id, username) {
+      userIdToDelete = id;
+      document.getElementById('deleteUserName').textContent = username;
+      document.getElementById('deleteUserError').classList.add('d-none');
+      
+      const deleteModal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
+      deleteModal.show();
+    }
+
+    // ยืนยันการลบผู้ใช้
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+      if (!userIdToDelete) return;
+      
+      const errorElement = document.getElementById('deleteUserError');
+      
+      // ส่งคำขอลบไปยัง API
+      fetch(`/api/users/${userIdToDelete}`, {
+        method: 'DELETE',
+      })
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(data => {
+            throw new Error(data.error || 'เกิดข้อผิดพลาดในการลบผู้ใช้');
+          });
+        }
+        return response.json();
+      })
+      .then(data => {
+        // ปิด Modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('deleteUserModal'));
+        modal.hide();
+        
+        // ล้าง cache และโหลดข้อมูลผู้ใช้ใหม่
+        clearUserCache();
+        loadUsers(1, '', '', false, true);
+        
+        // แสดงข้อความสำเร็จ
+        alert('ลบผู้ใช้เรียบร้อยแล้ว');
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        errorElement.textContent = error.message;
+        errorElement.classList.remove('d-none');
+      });
+    });
+  </script>
+</body>
+</html>

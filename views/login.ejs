@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - Golfcart Tracking App</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+    
+    body { 
+      font-family: 'Kanit', sans-serif;
+      background-color: #001F4D; 
+      color: white; 
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card { 
+      background-color: #003366; 
+      border: none;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+    }
+    .btn-primary { 
+      background-color: #004080; 
+      border: none;
+      transition: background-color 0.3s ease;
+    }
+    .btn-primary:hover { 
+      background-color: #0059b3; 
+    }
+    .form-label { 
+      color: white; 
+    }
+    h3 { 
+      color: white; 
+    }
+    input { 
+      color: #212529;
+      border-radius: 5px;
+    }
+    .login-container {
+      width: 100%;
+      max-width: 400px;
+      padding: 1rem;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      .login-container {
+        max-width: 90%;
+        padding: 0.5rem;
+      }
+      
+      .card {
+        padding: 1.5rem !important;
+      }
+      
+      h3 {
+        font-size: 1.3rem;
+      }
+      
+      .form-control {
+        font-size: 1rem;
+      }
+      
+      .btn {
+        font-size: 1rem;
+        padding: 0.75rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .login-container {
+        max-width: 95%;
+        padding: 0.25rem;
+      }
+      
+      .card {
+        padding: 1rem !important;
+      }
+      
+      h3 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="card p-4">
+      <h3 class="mb-3 text-center">LOG-IN</h3>
+      <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+      <% } %>
+      <form method="POST" action="/login">
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <input type="text" class="form-control" id="username" name="username" required autofocus>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+  <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

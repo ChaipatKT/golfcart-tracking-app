@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/styles/style.css" />
+  <style>
+    body {
+        margin: 0;
+        font-family: 'Kanit', sans-serif;
+        background-color: #f8f9fa;
+      }
+      header {
+      background: linear-gradient(135deg, #001f4d 0%, #003875 50%, #001f4d 100%); /* navyblue gradient */
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    header img {
+      height: 40px;
+    }
+
+    nav a {
+      color: white;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: auto;
+      text-align: center;
+    }
+    
+    /* Mobile responsive improvements */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem !important;
+      }
+      
+      .d-flex {
+        flex-direction: column !important;
+        gap: 0.5rem;
+      }
+      
+      .d-flex .btn {
+        width: 100%;
+        margin: 0.2rem 0;
+      }
+      
+      .table th, .table td {
+        font-size: 0.7rem !important;
+        padding: 0.25rem !important;
+        min-width: 50px;
+      }
+      
+      .table-responsive {
+        font-size: 0.7rem;
+      }
+      
+      .modal-xl {
+        max-width: calc(100% - 1rem) !important;
+      }
+      
+      .row .col-md-6, .row .col-md-4, .row .col-md-3 {
+        margin-bottom: 0.5rem;
+      }
+      
+      .quick-links a {
+        display: block !important;
+        margin: 0.25rem 0 !important;
+        padding: 0.75rem !important;
+        text-align: center;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0.5rem !important;
+      }
+      
+      .table th, .table td {
+        font-size: 0.65rem !important;
+        padding: 0.15rem !important;
+      }
+      
+      .btn {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.5rem;
+      }
+      
+      h1 {
+        font-size: 1.2rem !important;
+      }
+      
+      h2 {
+        font-size: 1.1rem !important;
+      }
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+
+    .quick-links {
+      margin-top: 1rem;
+    }
+
+    .quick-links a {
+      display: inline-block;
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .quick-links a:hover {
+      background-color: #0056b3;
+    }
+
+    .action-section {
+      margin: 2rem auto;
+    }
+
+    .action-section label {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-section select,
+    .action-section button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1rem;
+      text-align: center;
+      background-color: #e9e9e9;
+      font-size: 0.9rem;
+    }
+
+    /* CSS สำหรับให้ตารางแสดงบรรทัดเดียว */
+    .table th, .table td {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+      vertical-align: middle;
+      font-size: 0.80rem;
+    }
+
+    /* ปรับขนาดตารางและฟอนต์ */
+    .table {
+      font-size: 0.75rem;
+      table-layout: fixed;
+      width: 100%;
+    }
+    
+    .table th, .table td {
+      padding: 0.4rem 0.3rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    /* ปรับขนาดคอลัมน์เฉพาะ */
+    .table th:nth-child(1), .table td:nth-child(1) { /* ลำดับ */
+      max-width: 50px;
+      min-width: 40px;
+    }
+    
+    .table th:nth-child(2), .table td:nth-child(2) { /* ซีเรียลรถ */
+      max-width: 100px;
+      min-width: 80px;
+    }
+    
+    .table th:nth-child(3), .table td:nth-child(3) { /* เบอร์รถ */
+      max-width: 40px;
+      min-width: 30px;
+    }
+    
+    .table th:nth-child(4), .table td:nth-child(4) { /* ยี่ห้อ */
+      max-width: 50px;
+      min-width: 40px;
+    }
+    
+    .table th:nth-child(5), .table td:nth-child(5) { /* รุ่น */
+      max-width: 50px;
+      min-width: 40px;
+    }
+    
+    .table th:nth-child(6), .table td:nth-child(6) { /* บอดี้หน้า-หลัง */
+      max-width: 75px;
+      min-width: 65px;
+    }
+    
+    .table th:nth-child(7), .table td:nth-child(7) { /* หลังคา */
+      max-width: 65px;
+      min-width: 55px;
+    }
+    
+    .table th:nth-child(8), .table td:nth-child(8) { /* เบาะนั่ง-พิง */
+      max-width: 75px;
+      min-width: 65px;
+    }
+    
+    .table th:nth-child(9), .table td:nth-child(9) { /* มอเตอร์ */
+      max-width: 40px;
+      min-width: 30px;
+    }
+    
+    .table th:nth-child(10), .table td:nth-child(10) { /* ระบบจอด */
+      max-width: 65px;
+      min-width: 55px;
+    }
+    
+    .table th:nth-child(11), .table td:nth-child(11) { /* ช่วงล่าง */
+      max-width: 65px;
+      min-width: 55px;
+    }
+    
+    .table th:nth-child(12), .table td:nth-child(12) { /* กระจกหน้า */
+      max-width: 55px;
+      min-width: 45px;
+    }
+    
+    .table th:nth-child(13), .table td:nth-child(13) { /* สถานะ */
+      max-width: 70px;
+      min-width: 60px;
+    }
+    
+    .table th:nth-child(14), .table td:nth-child(14) { /* สถานที่ */
+      max-width: 80px;
+      min-width: 70px;
+    }
+    
+    .table th:nth-child(15), .table td:nth-child(15) { /* แบตเตอรี่ */
+      max-width: 200px;
+      min-width: 180px;
+    }
+    
+    .table th:nth-child(16), .table td:nth-child(16) { /* ชาร์จเจอร์ */
+      max-width: 90px;
+      min-width: 80px;
+    }
+    
+    .table th:nth-child(17), .table td:nth-child(17) { /* เลขที่สัญญา */
+      max-width: 90px;
+      min-width: 80px;
+    }
+    
+    .table th:nth-child(18), .table td:nth-child(18) { /* สัญญาคงเหลือ */
+      max-width: 70px;
+      min-width: 60px;
+    }
+    
+    .table th:nth-child(19), .table td:nth-child(19) { /* หมายเหตุ */
+      max-width: 100px;
+      min-width: 90px;
+    }
+    
+    .table th:nth-child(20), .table td:nth-child(20) { /* การจัดการ */
+      max-width: 60px;
+      min-width: 50px;
+    }
+
+    /* ขยับตารางไปทางซ้าย */
+    .table-responsive {
+      margin-left: -15px;
+      padding-left: 15px;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+
+    /* เพิ่ม tooltip เมื่อ hover เพื่อดูข้อความเต็ม */
+    .table td {
+      position: relative;
+    }
+    
+    .table td:hover::after {
+      content: attr(title);
+      position: absolute;
+      background: #333;
+      color: white;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: normal;
+      z-index: 1000;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 200px;
+      word-wrap: break-word;
+    }
+
+    /* Button styling for management actions */
+    .btn-edit {
+      background-color: #ffc107;
+      color: #212529;
+      border: 1px solid #ffc107;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      margin-right: 0.25rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    
+    .btn-edit:hover {
+      background-color: #e0a800;
+      border-color: #d39e00;
+    }
+    
+    .btn-delete {
+      background-color: #dc3545;
+      color: white;
+      border: 1px solid #dc3545;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    
+    .btn-delete:hover {
+      background-color: #c82333;
+      border-color: #bd2130;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">
+      <img src="/images/ktpan-logo-white.png" alt="KTPAN Logo">
+    </a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/golfcart">Golfcart</a>
+      <a href="/battery">Battery</a>
+      <a href="/charger">Charger</a>
+      <a href="/location">Location</a>
+      <a href="/contract">Contract</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'Admin') { %>
+          <a href="/users">@USER</a>
+        <% } %>
+        <span style="color: white; margin-left: 20px;"> 😎 <%= user.username %></span>
+        <a href="/logout" style="margin-left: 10px; color: #fcf802;">Logout</a>
+      <% } else { %>
+        <a href="/login" style="margin-left: 20px;">เข้าสู่ระบบ</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>ข้อมูลรถกอล์ฟ🚗</h2>
+      <div>
+        <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        <button class="btn btn-success me-2" onclick="handleImport()">➕ Import</button>
+        <% } else { %>
+        <button class="btn btn-success me-2" onclick="handleImport()" disabled title="คุณไม่มีสิทธิ์ในการ Import ข้อมูล">➕ Import</button>
+        <% } %>
+        <button class="btn btn-info me-2" onclick="handleExport()">⬇️ Export</button>
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addGolfcartModal">
+        <i class="fas fa-plus"></i>➕️เพิ่มรถกอล์ฟ
+        </button>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- ช่องค้นหา -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <div class="input-group">
+          <span class="input-group-text">🔍</span>
+          <input type="text" class="form-control" id="searchInput" placeholder="ค้นหาข้อมูลรถกอล์ฟ (ซีเรียลรถ, เบอร์รถ, ยี่ห้อ, รุ่น, สถานะ, สถานที่...)" onkeyup="searchTable()">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" id="statusFilter" onchange="searchTable()">
+          <option value="">ทุกสถานะ</option>
+          <option value="พร้อมใช้">พร้อมใช้</option>
+          <option value="ใช้งาน">ใช้งาน</option>
+          <option value="รอซ่อม">รอซ่อม</option>
+          <option value="เสื่อมแล้ว">เสื่อมแล้ว</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-secondary" onclick="clearSearch()">ล้างการค้นหา</button>
+      </div>
+    </div>
+
+    <table id="golfcartTable">
+      <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th style="width: 60px;">ลำดับ</th>
+                        <th>ซีเรียลรถ</th>
+                        <th>เบอร์รถ</th>
+                        <th>ยี่ห้อ</th>
+                        <th>รุ่น</th>
+                        <th>บอดี้หน้า-หลัง</th>
+                        <th>หลังคา</th>
+                        <th>เบาะนั่ง-พิง</th>
+                        <th>มอเตอร์</th>
+                        <th>ระบบจอด</th>
+                        <th>ช่วงล่าง</th>
+                        <th>กระจกหน้า</th>
+                        <th>สถานะ</th>
+                        <th>สถานที่</th>
+                        <th>แบตเตอรี่</th>
+                        <th>ชาร์จเจอร์</th>
+                        <th>เลขที่สัญญา</th>
+                        <th>สัญญาคงเหลือ (เดือน)</th>
+                        <th>หมายเหตุ</th>
+                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                        <th>การจัดการ</th>
+                        <% } %>
+                                    </tr>
+                                </thead>
+                                <tbody id="golfcartTableBody">
+                                    <!-- ข้อมูลจะถูกโหลดด้วย JavaScript -->
+                                </tbody>
+                            </table>
+                            <!-- Loading Indicator -->
+                            <div id="loadingIndicator" class="text-center py-3" style="display: none;">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">กำลังโหลด...</span>
+                                </div>
+                                <div class="mt-2">กำลังโหลดข้อมูล...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <!-- Modal Import ข้อมูล -->
+  <div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Import ข้อมูลรถกอล์ฟ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="importForm" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="importFile" class="form-label">เลือกไฟล์ (CSV, Excel)</label>
+              <input type="file" class="form-control" id="importFile" name="importFile" accept=".csv,.xlsx,.xls" required>
+              <div class="form-text">รองรับไฟล์ .csv, .xlsx, .xls</div>
+            </div>
+            <div class="mb-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="overwriteData" name="overwriteData">
+                <label class="form-check-label" for="overwriteData">
+                  เขียนทับข้อมูลเดิม (Overwrite)
+                </label>
+                <div class="form-text">หากเลือก จะอัปเดตข้อมูลที่มีซีเรียลรถซ้ำกัน หากไม่เลือก จะข้ามข้อมูลที่ซ้ำ</div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">ตัวอย่างรูปแบบไฟล์:</label>
+              <div class="alert alert-info">
+                <small>
+                  <strong>คอลัมน์ที่ต้องมี:</strong><br>
+                  ซีเรียลรถ, เบอร์รถ, ยี่ห้อ, รุ่น, บอดี้หน้า_หลัง, หลังคา, เบาะนั่ง_พิง, มอเตอร์, ระบบจอด, ช่วงล่าง, กระจกหน้า, สถานะ, สถานที่, แบตเตอรี่, ชาร์จเจอร์, หมายเหตุ
+                  <br><br>
+                  <strong>ตัวอย่างข้อมูล:</strong>
+                  <table class="table table-sm table-bordered mt-2">
+                    <thead>
+                      <tr>
+                        <th>ซีเรียลรถ</th>
+                        <th>เบอร์รถ</th>
+                        <th>ยี่ห้อ</th>
+                        <th>รุ่น</th>
+                        <th>สถานะ</th>
+                        <th>สถานที่</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>KT02-1433-1021</td>
+                        <td>25</td>
+                        <td>KTPAN</td>
+                        <td>A1S2</td>
+                        <td>พร้อมใช้</td>
+                        <td>KTShop</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </small>
+              </div>
+            </div>
+            <div class="alert alert-danger d-none" id="importError"></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="button" class="btn btn-success" onclick="importData()">Import ข้อมูล</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal เพิ่มรถกอล์ฟ -->
+  <div class="modal fade" id="addGolfcartModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">เพิ่มรถกอล์ฟใหม่</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addGolfcartForm">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="ซีเรียลรถ" class="form-label">ซีเรียลรถ *</label>
+                <input type="text" class="form-control" id="ซีเรียลรถ" name="ซีเรียลรถ" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="เบอร์รถ" class="form-label">เบอร์รถ</label>
+                <input type="text" class="form-control" id="เบอร์รถ" name="เบอร์รถ">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="ยี่ห้อ" class="form-label">ยี่ห้อ</label>
+                <input type="text" class="form-control" id="ยี่ห้อ" name="ยี่ห้อ">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="รุ่น" class="form-label">รุ่น</label>
+                <input type="text" class="form-control" id="รุ่น" name="รุ่น">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="บอดี้หน้า_หลัง" class="form-label">บอดี้หน้า-หลัง</label>
+                <input type="text" class="form-control" id="บอดี้หน้า_หลัง" name="บอดี้หน้า_หลัง">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="หลังคา" class="form-label">หลังคา</label>
+                <input type="text" class="form-control" id="หลังคา" name="หลังคา">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="เบาะนั่ง_พิง" class="form-label">เบาะนั่ง-พิง</label>
+                <input type="text" class="form-control" id="เบาะนั่ง_พิง" name="เบาะนั่ง_พิง">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="มอเตอร์" class="form-label">มอเตอร์</label>
+                <input type="text" class="form-control" id="มอเตอร์" name="มอเตอร์">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="ระบบจอด" class="form-label">ระบบจอด</label>
+                <input type="text" class="form-control" id="ระบบจอด" name="ระบบจอด">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="ช่วงล่าง" class="form-label">ช่วงล่าง</label>
+                <input type="text" class="form-control" id="ช่วงล่าง" name="ช่วงล่าง">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="กระจกหน้า" class="form-label">กระจกหน้า</label>
+                <input type="text" class="form-control" id="กระจกหน้า" name="กระจกหน้า">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="สถานะ" class="form-label">สถานะ</label>
+                <select class="form-select" id="สถานะ" name="สถานะ">
+                  <option value="">เลือกสถานะ</option>
+                  <option value="ติดสัญญา">ติดสัญญา</option>
+                  <option value="สแปร์">สแปร์</option>
+                  <option value="พร้อมใช้">พร้อมใช้</option>
+                  <option value="รอซ่อม">รอซ่อม</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="สถานที่" class="form-label">สถานที่</label>
+                <input type="text" class="form-control" id="สถานที่" name="สถานที่">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="แบตเตอรี่" class="form-label">แบตเตอรี่</label>
+                <input type="text" class="form-control" id="แบตเตอรี่" name="แบตเตอรี่">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="ชาร์จเจอร์" class="form-label">ชาร์จเจอร์</label>
+                <input type="text" class="form-control" id="ชาร์จเจอร์" name="ชาร์จเจอร์">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="เลขที่สัญญา" class="form-label">เลขที่สัญญา</label>
+                <input type="text" class="form-control" id="เลขที่สัญญา" name="เลขที่สัญญา" readonly>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="สัญญาคงเหลือ" class="form-label">สัญญาคงเหลือ (เดือน)</label>
+                <input type="text" class="form-control" id="สัญญาคงเหลือ" name="สัญญาคงเหลือ" readonly>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="หมายเหตุ" class="form-label">หมายเหตุ</label>
+                <textarea class="form-control" id="หมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="alert alert-danger d-none" id="addGolfcartError"></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" onclick="addGolfcart()">บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Golfcart Modal -->
+  <div class="modal fade" id="editGolfcartModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">แก้ไขข้อมูลรถกอล์ฟ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editGolfcartForm">
+            <input type="hidden" id="editGolfcartId">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="editซีเรียลรถ" class="form-label">ซีเรียลรถ *</label>
+                <input type="text" class="form-control" id="editซีเรียลรถ" name="ซีเรียลรถ" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editเบอร์รถ" class="form-label">เบอร์รถ</label>
+                <input type="text" class="form-control" id="editเบอร์รถ" name="เบอร์รถ">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editยี่ห้อ" class="form-label">ยี่ห้อ</label>
+                <input type="text" class="form-control" id="editยี่ห้อ" name="ยี่ห้อ">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editรุ่น" class="form-label">รุ่น</label>
+                <input type="text" class="form-control" id="editรุ่น" name="รุ่น">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editบอดี้หน้า_หลัง" class="form-label">บอดี้หน้า-หลัง</label>
+                <input type="text" class="form-control" id="editบอดี้หน้า_หลัง" name="บอดี้หน้า_หลัง">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editหลังคา" class="form-label">หลังคา</label>
+                <input type="text" class="form-control" id="editหลังคา" name="หลังคา">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editเบาะนั่ง_พิง" class="form-label">เบาะนั่ง-พิง</label>
+                <input type="text" class="form-control" id="editเบาะนั่ง_พิง" name="เบาะนั่ง_พิง">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editมอเตอร์" class="form-label">มอเตอร์</label>
+                <input type="text" class="form-control" id="editมอเตอร์" name="มอเตอร์">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editระบบจอด" class="form-label">ระบบจอด</label>
+                <input type="text" class="form-control" id="editระบบจอด" name="ระบบจอด">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editช่วงล่าง" class="form-label">ช่วงล่าง</label>
+                <input type="text" class="form-control" id="editช่วงล่าง" name="ช่วงล่าง">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editกระจกหน้า" class="form-label">กระจกหน้า</label>
+                <input type="text" class="form-control" id="editกระจกหน้า" name="กระจกหน้า">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editสถานะ" class="form-label">สถานะ</label>
+                <select class="form-select" id="editสถานะ" name="สถานะ">
+                  <option value="">เลือกสถานะ</option>
+                  <option value="ติดสัญญา">ติดสัญญา</option>
+                  <option value="สแปร์">สแปร์</option>
+                  <option value="พร้อมใช้">พร้อมใช้</option>
+                  <option value="รอซ่อม">รอซ่อม</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editสถานที่" class="form-label">สถานที่</label>
+                <input type="text" class="form-control" id="editสถานที่" name="สถานที่">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editแบตเตอรี่" class="form-label">แบตเตอรี่</label>
+                <input type="text" class="form-control" id="editแบตเตอรี่" name="แบตเตอรี่">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editชาร์จเจอร์" class="form-label">ชาร์จเจอร์</label>
+                <input type="text" class="form-control" id="editชาร์จเจอร์" name="ชาร์จเจอร์">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editเลขที่สัญญา" class="form-label">เลขที่สัญญา</label>
+                <input type="text" class="form-control" id="editเลขที่สัญญา" name="เลขที่สัญญา" readonly>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editสัญญาคงเหลือ" class="form-label">สัญญาคงเหลือ (เดือน)</label>
+                <input type="text" class="form-control" id="editสัญญาคงเหลือ" name="สัญญาคงเหลือ" readonly>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="editหมายเหตุ" class="form-label">หมายเหตุ</label>
+                <textarea class="form-control" id="editหมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="alert alert-danger d-none" id="editGolfcartError"></div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="button" class="btn btn-primary" onclick="updateGolfcart()">บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ตัวแปรสำหรับการโหลดข้อมูลและ infinite scrolling
+    let isLoading = false;
+    let currentPage = 1;
+    let hasMoreData = true;
+    let allGolfcarts = []; // เก็บข้อมูลทั้งหมดสำหรับการค้นหา
+    let isSearchMode = false;
+    let filteredGolfcarts = [];
+    const itemsPerPage = 50; // เพิ่มจำนวนรายการต่อหน้า
+    let searchTimeout; // สำหรับ debouncing
+    let loadingIndicator = null;
+    let golfcartCache = new Map(); // Cache สำหรับเก็บข้อมูลรถกอล์ฟ
+    let lastSearchQuery = ''; // เก็บ query การค้นหาล่าสุด
+    let searchCache = new Map(); // Cache สำหรับผลการค้นหา
+    let isScrolling = false; // ป้องกันการ scroll หลายครั้ง
+
+    // โหลดข้อมูลรถกอล์ฟเมื่อหน้าเว็บโหลดเสร็จ
+    document.addEventListener('DOMContentLoaded', function() {
+      initializePage();
+    });
+
+    // ฟังก์ชันเริ่มต้นหน้า
+    function initializePage() {
+      setupSearchListeners();
+      setupInfiniteScroll();
+      loadGolfcarts(true, true);
+    }
+
+    // ตั้งค่า event listeners สำหรับการค้นหา
+    function setupSearchListeners() {
+      const searchInput = document.getElementById('searchInput');
+      const statusFilter = document.getElementById('statusFilter');
+      
+      // ใช้ debouncing สำหรับการค้นหา
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(() => {
+            searchTable();
+          }, 300); // รอ 300ms หลังจากผู้ใช้หยุดพิมพ์
+        });
+      }
+      
+      if (statusFilter) {
+        statusFilter.addEventListener('change', searchTable);
+      }
+    }
+
+    // ฟังก์ชันโหลดข้อมูลรถกอล์ฟแบบ pagination (ปรับปรุงประสิทธิภาพ)
+    function loadGolfcarts(reset = false, showLoading = true) {
+      if (isLoading) return Promise.resolve();
+      
+      if (reset) {
+        currentPage = 1;
+        hasMoreData = true;
+        const tbody = document.getElementById('golfcartTableBody');
+        tbody.innerHTML = '';
+        isSearchMode = false;
+      }
+      
+      if (!hasMoreData && !reset) return Promise.resolve();
+      
+      isLoading = true;
+      
+      // แสดง loading indicator ที่ดีขึ้น
+      if (showLoading) {
+        showLoadingIndicator(currentPage === 1);
+      }
+
+      const url = `/api/golfcart?page=${currentPage}&limit=${itemsPerPage}`;
+      
+      return fetch(url)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('ไม่สามารถโหลดข้อมูลรถกอล์ฟได้');
+          }
+          return response.json();
+        })
+        .then(result => {
+          const golfcarts = result.data || result || [];
+          const pagination = result.pagination || {};
+          
+          // อัปเดตสถานะ pagination
+          hasMoreData = pagination.hasNextPage || golfcarts.length === itemsPerPage;
+          
+          const tbody = document.getElementById('golfcartTableBody');
+          
+          // ล้างข้อความโหลดถ้าเป็นหน้าแรก
+          if (currentPage === 1) {
+            tbody.innerHTML = '';
+          }
+
+          if (golfcarts.length === 0 && currentPage === 1) {
+            tbody.innerHTML = '<tr><td colspan="20" class="text-center">ไม่มีข้อมูลรถกอล์ฟ</td></tr>';
+            return;
+          }
+
+          // ใช้ DocumentFragment เพื่อปรับปรุงประสิทธิภาพ
+          const fragment = document.createDocumentFragment();
+          
+          golfcarts.forEach((golfcart, index) => {
+            const globalIndex = ((currentPage - 1) * itemsPerPage) + index + 1;
+            const row = createGolfcartRow(golfcart, globalIndex);
+            fragment.appendChild(row);
+          });
+          
+          tbody.appendChild(fragment);
+          currentPage++;
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          const tbody = document.getElementById('golfcartTableBody');
+          if (currentPage === 1) {
+            tbody.innerHTML = '<tr><td colspan="20" class="text-center text-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล</td></tr>';
+          }
+        })
+        .finally(() => {
+          isLoading = false;
+          hideLoadingIndicator();
+        });
+    }
+
+    // ฟังก์ชันสร้างแถวข้อมูลรถกอล์ฟ (แยกออกมาเพื่อใช้ซ้ำ)
+    function createGolfcartRow(golfcart, globalIndex) {
+      const userRole = '<%= user.role %>';
+      const tr = document.createElement('tr');
+      
+      // สร้าง action buttons
+      let actionButtons = '';
+      if (userRole === 'Officer' || userRole === 'Admin') {
+        actionButtons = `
+          <td>
+            <button class="btn btn-sm btn-warning me-1" onclick="editGolfcart('${golfcart.ซีเรียลรถ}')">แก้ไข</button>
+            ${userRole === 'Admin' ? `<button class="btn btn-sm btn-danger" onclick="deleteGolfcart('${golfcart.ซีเรียลรถ}')">ลบ</button>` : ''}
+          </td>
+        `;
+      }
+      
+      tr.innerHTML = `
+        <td>${globalIndex}</td>
+        <td title="${golfcart.ซีเรียลรถ || ''}">${golfcart.ซีเรียลรถ || ''}</td>
+        <td title="${golfcart.เบอร์รถ || ''}">${golfcart.เบอร์รถ || ''}</td>
+        <td title="${golfcart.ยี่ห้อ || ''}">${golfcart.ยี่ห้อ || ''}</td>
+        <td title="${golfcart.รุ่น || ''}">${golfcart.รุ่น || ''}</td>
+        <td title="${golfcart.บอดี้หน้า_หลัง || ''}">${golfcart.บอดี้หน้า_หลัง || ''}</td>
+        <td title="${golfcart.หลังคา || ''}">${golfcart.หลังคา || ''}</td>
+        <td title="${golfcart.เบาะนั่ง_พิง || ''}">${golfcart.เบาะนั่ง_พิง || ''}</td>
+        <td title="${golfcart.มอเตอร์ || ''}">${golfcart.มอเตอร์ || ''}</td>
+        <td title="${golfcart.ระบบจอด || ''}">${golfcart.ระบบจอด || ''}</td>
+        <td title="${golfcart.ช่วงล่าง || ''}">${golfcart.ช่วงล่าง || ''}</td>
+        <td title="${golfcart.กระจกหน้า || ''}">${golfcart.กระจกหน้า || ''}</td>
+        <td title="${golfcart.สถานะ || ''}">${golfcart.สถานะ || ''}</td>
+        <td title="${golfcart.สถานที่ || ''}">${golfcart.สถานที่ || ''}</td>
+        <td title="${golfcart.แบตเตอรี่ || ''}">${golfcart.แบตเตอรี่ || ''}</td>
+        <td title="${golfcart.ชาร์จเจอร์ || ''}">${golfcart.ชาร์จเจอร์ || ''}</td>
+        <td title="${golfcart.เลขที่สัญญา || ''}">${golfcart.เลขที่สัญญา || ''}</td>
+        <td title="${golfcart.สัญญาคงเหลือ || ''}">${golfcart.สัญญาคงเหลือ || ''}</td>
+        <td title="${golfcart.หมายเหตุ || ''}">${golfcart.หมายเหตุ || ''}</td>
+        ${actionButtons}
+      `;
+      
+      return tr;
+    }
+
+    // ฟังก์ชัน infinite scroll
+    function setupInfiniteScroll() {
+      const tableContainer = document.querySelector('.table-responsive');
+      if (!tableContainer) return;
+      
+      tableContainer.addEventListener('scroll', function() {
+        if (isScrolling || isLoading || !hasMoreData || isSearchMode) return;
+        
+        const scrollTop = this.scrollTop;
+        const scrollHeight = this.scrollHeight;
+        const clientHeight = this.clientHeight;
+        
+        // โหลดข้อมูลเพิ่มเมื่อเลื่อนใกล้ถึงด้านล่าง (90%)
+        if (scrollTop + clientHeight >= scrollHeight * 0.9) {
+          isScrolling = true;
+          loadGolfcarts(false, false).finally(() => {
+            setTimeout(() => {
+              isScrolling = false;
+            }, 100);
+          });
+        }
+      }, { passive: true });
+    }
+
+    // ฟังก์ชันแสดง loading indicator
+    function showLoadingIndicator(isFirstLoad = false) {
+      const tbody = document.getElementById('golfcartTableBody');
+      
+      if (isFirstLoad) {
+        tbody.innerHTML = '<tr><td colspan="20" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">กำลังโหลด...</span></div></td></tr>';
+      } else {
+        // สำหรับ infinite scroll
+        if (!loadingIndicator) {
+          loadingIndicator = document.createElement('tr');
+          loadingIndicator.innerHTML = '<td colspan="20" class="text-center"><div class="spinner-border spinner-border-sm text-primary" role="status"><span class="visually-hidden">กำลังโหลดเพิ่มเติม...</span></div></td>';
+          loadingIndicator.id = 'loadingRow';
+        }
+        
+        if (!document.getElementById('loadingRow')) {
+          tbody.appendChild(loadingIndicator);
+        }
+      }
+    }
+
+    // ฟังก์ชันซ่อน loading indicator
+    function hideLoadingIndicator() {
+      const loadingRow = document.getElementById('loadingRow');
+      if (loadingRow) {
+        loadingRow.remove();
+      }
+    }
+
+    // ฟังก์ชันค้นหาข้อมูล (ปรับปรุงด้วย debouncing และ cache)
+    function searchTable() {
+      const searchInput = document.getElementById('searchInput');
+      const statusFilter = document.getElementById('statusFilter');
+      
+      if (!searchInput) return;
+      
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      const statusValue = statusFilter ? statusFilter.value : '';
+      const searchKey = `${searchTerm}|${statusValue}`;
+      
+      // ตรวจสอบ cache ก่อน
+      if (searchCache.has(searchKey)) {
+        displaySearchResults(searchCache.get(searchKey));
+        return;
+      }
+      
+      isSearchMode = true;
+      const tbody = document.getElementById('golfcartTableBody');
+      
+      if (searchTerm === '' && statusValue === '') {
+        // ถ้าไม่มีการค้นหา ให้โหลดข้อมูลปกติ
+        isSearchMode = false;
+        loadGolfcarts(true, true);
+        return;
+      }
+      
+      // แสดง loading
+      tbody.innerHTML = '<tr><td colspan="20" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">กำลังค้นหา...</span></div></td></tr>';
+      
+      // เรียก API ค้นหา
+      const searchUrl = `/api/golfcart/search?q=${encodeURIComponent(searchTerm)}&status=${encodeURIComponent(statusValue)}`;
+      
+      fetch(searchUrl)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('ไม่สามารถค้นหาข้อมูลได้');
+          }
+          return response.json();
+        })
+        .then(results => {
+          // เก็บผลลัพธ์ใน cache
+          searchCache.set(searchKey, results);
+          displaySearchResults(results);
+        })
+        .catch(error => {
+          console.error('Search error:', error);
+          tbody.innerHTML = '<tr><td colspan="20" class="text-center text-danger">เกิดข้อผิดพลาดในการค้นหา</td></tr>';
+        });
+    }
+
+    // ฟังก์ชันแสดงผลการค้นหา
+    function displaySearchResults(results) {
+      const tbody = document.getElementById('golfcartTableBody');
+      tbody.innerHTML = '';
+      
+      if (results.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="20" class="text-center">ไม่พบข้อมูลที่ค้นหา</td></tr>';
+        return;
+      }
+      
+      const fragment = document.createDocumentFragment();
+      results.forEach((golfcart, index) => {
+        const row = createGolfcartRow(golfcart, index + 1);
+        fragment.appendChild(row);
+      });
+      
+      tbody.appendChild(fragment);
+    }
+
+    // ฟังก์ชันล้างการค้นหา
+    function clearSearch() {
+      const searchInput = document.getElementById('searchInput');
+      const statusFilter = document.getElementById('statusFilter');
+      
+      if (searchInput) searchInput.value = '';
+      if (statusFilter) statusFilter.value = '';
+      
+      isSearchMode = false;
+      loadGolfcarts(true, true);
+    }
+
+    // ฟังก์ชันล้าง cache
+    function clearGolfcartCache() {
+      golfcartCache.clear();
+      searchCache.clear();
+    }
+
+    // ฟังก์ชันเปิด Modal Import
+    function openImportModal() {
+      const modal = new bootstrap.Modal(document.getElementById('importModal'));
+      modal.show();
+    }
+
+    // ฟังก์ชันเปิด Modal เพิ่มรถกอล์ฟ
+    function openAddModal() {
+      const modal = new bootstrap.Modal(document.getElementById('addGolfcartModal'));
+      modal.show();
+    }
+
+    // ฟังก์ชัน Import ข้อมูล
+    function importData() {
+      const fileInput = document.getElementById('importFile');
+      const file = fileInput.files[0];
+      const overwriteCheckbox = document.getElementById('overwriteData');
+      
+      if (!file) {
+        alert('กรุณาเลือกไฟล์');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('overwrite', overwriteCheckbox.checked);
+
+      // แสดง loading
+      const importButton = document.querySelector('#importModal .btn-success');
+      const originalText = importButton.textContent;
+      importButton.textContent = 'กำลัง Import...';
+      importButton.disabled = true;
+
+      fetch('/api/golfcart/import', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(err => { throw err; });
+        }
+        return response.json();
+      })
+      .then(result => {
+        let message = `Import สำเร็จ! เพิ่มข้อมูล ${result.count} รายการ`;
+        if (result.updatedCount > 0) {
+          message += `, อัปเดตข้อมูล ${result.updatedCount} รายการ`;
+        }
+        alert(message);
+        const modal = bootstrap.Modal.getInstance(document.getElementById('importModal'));
+        modal.hide();
+        document.getElementById('importForm').reset();
+        clearGolfcartCache();
+        loadGolfcarts(true, true); // โหลดข้อมูลใหม่
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        const errorDiv = document.getElementById('importError');
+        errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการ Import ข้อมูล';
+        errorDiv.classList.remove('d-none');
+      })
+      .finally(() => {
+        // คืนค่า button
+        importButton.textContent = originalText;
+        importButton.disabled = false;
+      });
+    }
+
+    // ฟังก์ชันเพิ่มรถกอล์ฟ
+    function addGolfcart() {
+      const form = document.getElementById('addGolfcartForm');
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      fetch('/api/golfcart', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+      })
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(err => { throw err; });
+        }
+        return response.json();
+      })
+      .then(result => {
+        alert('เพิ่มรถกอล์ฟเรียบร้อย');
+        const modal = bootstrap.Modal.getInstance(document.getElementById('addGolfcartModal'));
+        modal.hide();
+        form.reset();
+        clearGolfcartCache();
+        loadGolfcarts(true, true); // โหลดข้อมูลใหม่
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        const errorDiv = document.getElementById('addGolfcartError');
+        errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการเพิ่มข้อมูล';
+        errorDiv.classList.remove('d-none');
+      });
+    }
+
+    // ฟังก์ชันแก้ไขรถกอล์ฟ
+    function editGolfcart(serialNumber) {
+      fetch(`/api/golfcart/serial/${encodeURIComponent(serialNumber)}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('ไม่สามารถโหลดข้อมูลรถกอล์ฟได้');
+          }
+          return response.json();
+        })
+        .then(golfcart => {
+          // เติมข้อมูลในฟอร์มแก้ไข
+          document.getElementById('editGolfcartId').value = golfcart.ซีเรียลรถ;
+          document.getElementById('editซีเรียลรถ').value = golfcart.ซีเรียลรถ || '';
+          document.getElementById('editเบอร์รถ').value = golfcart.เบอร์รถ || '';
+          document.getElementById('editยี่ห้อ').value = golfcart.ยี่ห้อ || '';
+          document.getElementById('editรุ่น').value = golfcart.รุ่น || '';
+          document.getElementById('editบอดี้หน้า_หลัง').value = golfcart.บอดี้หน้า_หลัง || '';
+          document.getElementById('editหลังคา').value = golfcart.หลังคา || '';
+          document.getElementById('editเบาะนั่ง_พิง').value = golfcart.เบาะนั่ง_พิง || '';
+          document.getElementById('editมอเตอร์').value = golfcart.มอเตอร์ || '';
+          document.getElementById('editระบบจอด').value = golfcart.ระบบจอด || '';
+          document.getElementById('editช่วงล่าง').value = golfcart.ช่วงล่าง || '';
+          document.getElementById('editกระจกหน้า').value = golfcart.กระจกหน้า || '';
+          document.getElementById('editสถานะ').value = golfcart.สถานะ || '';
+          document.getElementById('editสถานที่').value = golfcart.สถานที่ || '';
+          document.getElementById('editแบตเตอรี่').value = golfcart.แบตเตอรี่ || '';
+           document.getElementById('editชาร์จเจอร์').value = golfcart.ชาร์จเจอร์ || '';
+           document.getElementById('editเลขที่สัญญา').value = golfcart.เลขที่สัญญา || '';
+           document.getElementById('editสัญญาคงเหลือ').value = golfcart.สัญญาคงเหลือ || '';
+           document.getElementById('editหมายเหตุ').value = golfcart.หมายเหตุ || '';
+          
+          // เปิด Modal แก้ไข
+          const modal = new bootstrap.Modal(document.getElementById('editGolfcartModal'));
+          modal.show();
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+        });
+    }
+
+    // ฟังก์ชันอัปเดตรถกอล์ฟ
+    function updateGolfcart() {
+      const form = document.getElementById('editGolfcartForm');
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+      const serialNumber = document.getElementById('editGolfcartId').value;
+
+      fetch(`/api/golfcart/serial/${encodeURIComponent(serialNumber)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+      })
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(err => { throw err; });
+        }
+        return response.json();
+      })
+      .then(result => {
+        alert('อัปเดตรถกอล์ฟเรียบร้อย');
+        const modal = bootstrap.Modal.getInstance(document.getElementById('editGolfcartModal'));
+        modal.hide();
+        clearGolfcartCache();
+        loadGolfcarts(true, true); // โหลดข้อมูลใหม่
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        const errorDiv = document.getElementById('editGolfcartError');
+        errorDiv.textContent = error.error || 'เกิดข้อผิดพลาดในการอัปเดตข้อมูล';
+        errorDiv.classList.remove('d-none');
+      });
+    }
+
+    // ฟังก์ชันลบรถกอล์ฟ
+    function deleteGolfcart(serialNumber) {
+      if (confirm('คุณแน่ใจหรือไม่ที่จะลบรถกอล์ฟนี้?')) {
+        fetch(`/api/golfcart/serial/${encodeURIComponent(serialNumber)}`, {
+          method: 'DELETE'
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('ไม่สามารถลบข้อมูลได้');
+          }
+          return response.json();
+        })
+        .then(result => {
+          alert('ลบรถกอล์ฟเรียบร้อย');
+          clearGolfcartCache();
+          loadGolfcarts(true, true); // โหลดข้อมูลใหม่
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('เกิดข้อผิดพลาดในการลบข้อมูล');
+        });
+      }
+    }
+
+    // ฟังก์ชัน Import สำหรับหน้า golfcart
+    function handleImport() {
+      <% if (user.role !== 'Admin' && user.role !== 'Officer') { %>
+        alert('คุณไม่มีสิทธิ์ในการ Import ข้อมูล');
+        return;
+      <% } %>
+      
+      const modal = new bootstrap.Modal(document.getElementById('importModal'));
+      modal.show();
+    }
+
+    // ฟังก์ชัน Export สำหรับหน้า golfcart
+    function handleExport() {
+      // สร้างชื่อไฟล์อัตโนมัติตามรูปแบบ golfcart + ddmmyy
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const year = String(now.getFullYear()).slice(-2);
+      const dateStr = day + month + year;
+      const filename = 'golfcart' + dateStr;
+      
+      window.location.href = `/export/golfcart?filename=${filename}`;
+    }
+
+
+
+      
+  </script>
+</body>
+</html>

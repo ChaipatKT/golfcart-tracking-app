@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการข้อมูลสถานที่</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/styles/style.css" rel="stylesheet">
+    <style>
+        body {
+        margin: 0;
+        font-family: 'Kanit', sans-serif;
+        background-color: #f8f9fa;
+      }
+      header {
+      background: linear-gradient(135deg, #001f4d 0%, #003875 50%, #001f4d 100%); /* navyblue gradient */
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    header img {
+      height: 40px;
+    }
+
+    nav a {
+      color: white;
+      margin-left: 1.5rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: auto;
+      text-align: center;
+    }
+    
+    /* Mobile responsive improvements */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem !important;
+      }
+      
+      .d-flex {
+        flex-direction: column !important;
+        gap: 0.5rem;
+      }
+      
+      .d-flex .btn {
+        width: 100%;
+        margin: 0.2rem 0;
+      }
+      
+      .table th, .table td {
+        font-size: 0.7rem !important;
+        padding: 0.25rem !important;
+        min-width: 50px;
+      }
+      
+      .table-responsive {
+        font-size: 0.7rem;
+      }
+      
+      .modal-xl {
+        max-width: calc(100% - 1rem) !important;
+      }
+      
+      .row .col-md-6, .row .col-md-4, .row .col-md-3 {
+        margin-bottom: 0.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0.5rem !important;
+      }
+      
+      .table th, .table td {
+        font-size: 0.65rem !important;
+        padding: 0.15rem !important;
+      }
+      
+      .btn {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.5rem;
+      }
+      
+      h1 {
+        font-size: 1.2rem !important;
+      }
+      
+      h2 {
+        font-size: 1.1rem !important;
+      }
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      margin-top: 2rem;
+      font-size: 1.4rem;
+    }
+
+    .quick-links {
+      margin-top: 1rem;
+    }
+
+    .quick-links a {
+      display: inline-block;
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      background-color: #007bff;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .quick-links a:hover {
+      background-color: #0056b3;
+    }
+
+    .action-section {
+      margin: 2rem auto;
+    }
+
+    .action-section label {
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-section select,
+    .action-section button {
+      margin: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding: 1rem;
+      text-align: center;
+      background-color: #e9e9e9;
+      font-size: 0.9rem;
+    }
+
+    /* Table styling for single-line display and better fitting */
+    .table {
+      font-size: 0.85rem;
+    }
+    
+    .table th,
+    .table td {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0.5rem;
+      vertical-align: middle;
+    }
+    
+    /* Column width adjustments */
+    .table th:nth-child(1), .table td:nth-child(1) { /* รหัสสถานที่ */
+      max-width: 100px;
+      min-width: 80px;
+    }
+    
+    .table th:nth-child(2), .table td:nth-child(2) { /* ชื่อสถานที่ */
+      max-width: 150px;
+      min-width: 120px;
+    }
+    
+    .table th:nth-child(3), .table td:nth-child(3) { /* ประเภท */
+      max-width: 100px;
+      min-width: 80px;
+    }
+    
+    .table th:nth-child(4), .table td:nth-child(4) { /* ที่อยู่ */
+      max-width: 200px;
+      min-width: 150px;
+    }
+    
+    .table th:nth-child(5), .table td:nth-child(5) { /* ภาค */
+      max-width: 80px;
+      min-width: 60px;
+    }
+    
+    .table th:nth-child(6), .table td:nth-child(6) { /* สถานะ */
+      max-width: 100px;
+      min-width: 80px;
+    }
+    
+    .table th:nth-child(7), .table td:nth-child(7) { /* หมายเหตุ */
+      max-width: 150px;
+      min-width: 120px;
+    }
+    
+    .table th:nth-child(9), .table td:nth-child(9) { /* จัดการ */
+      max-width: 120px;
+      min-width: 100px;
+    }
+    
+    /* Container and table responsive adjustments */
+    .table-responsive {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding: 1rem;
+    }
+    
+    /* Status badge styling */
+    .status-badge {
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    
+    .status-active {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .status-inactive {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .status-maintenance {
+      background-color: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">
+      <img src="/images/ktpan-logo-white.png" alt="KTPAN Logo">
+    </a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/golfcart">Golfcart</a>
+      <a href="/battery">Battery</a>
+      <a href="/charger">Charger</a>
+      <a href="/location">Location</a>
+      <a href="/contract">Contract</a>
+        <% if (typeof user !== 'undefined' && user) { %>
+        <% if (user.role === 'Admin') { %>
+          <a href="/users">@USER</a>
+        <% } %>
+        <span style="color: white; margin-left: 20px;"> 😎 <%= user.username %></span>
+        <a href="/logout" style="margin-left: 10px; color: #fcf802;">Logout</a>
+      <% } else { %>
+        <a href="/login" style="margin-left: 20px;">เข้าสู่ระบบ</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>ข้อมูลสถานที่🌏</h2>
+      <div>
+        <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        <button class="btn btn-success me-2" onclick="handleImport()">➕ Import</button>
+        <% } else { %>
+        <button class="btn btn-success me-2" onclick="handleImport()" disabled title="คุณไม่มีสิทธิ์ในการ Import ข้อมูล">➕ Import</button>
+        <% } %>
+        <button class="btn btn-info me-2" onclick="handleExport()">⬇️ Export</button>
+        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLocationModal">
+        <i class="fas fa-plus"></i>➕️เพิ่มสถานที่
+          </button>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- ส่วนค้นหาและกรองข้อมูล -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="text" class="form-control" id="searchInput" placeholder="ค้นหาข้อมูลสถานที่..." onkeyup="searchTable()">
+                <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">
+                    <i class="fas fa-times"></i> ล้าง
+                </button>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="statusFilter" onchange="searchTable()">
+                <option value="">ทุกสถานะ</option>
+                <option value="ใช้งาน">ใช้งาน</option>
+                <option value="ไม่ใช้งาน">ไม่ใช้งาน</option>
+                <option value="ปิดปรับปรุง">ปิดปรับปรุง</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="regionFilter" onchange="searchTable()">
+                <option value="">ทุกภาค</option>
+                <option value="เหนือ">เหนือ</option>
+                <option value="กลาง">กลาง</option>
+                <option value="ใต้">ใต้</option>
+                <option value="ตะวันออก">ตะวันออก</option>
+                <option value="ตะวันตก">ตะวันตก</option>
+                <option value="ตะวันออกเฉียงเหนือ">ตะวันออกเฉียงเหนือ</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th style="width: 60px;">ลำดับ</th>
+            <th>รหัสสถานที่</th>
+            <th>ชื่อสถานที่</th>
+            <th>ประเภท</th>
+            <th>ที่อยู่</th>
+            <th>ภาค</th>
+            <th>สถานะ</th>
+            <th>หมายเหตุ</th>
+            <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+              <th>จัดการ</th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody id="locationTableBody">
+          <!-- ข้อมูลจะถูกโหลดด้วย JavaScript -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+    <!-- Add Location Modal -->
+    <div class="modal fade" id="addLocationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">เพิ่มสถานที่ใหม่</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addLocationForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addรหัสสถานที่" class="form-label">รหัสสถานที่ *</label>
+                                    <input type="text" class="form-control" id="addรหัสสถานที่" name="รหัสสถานที่" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addชื่อสถานที่" class="form-label">ชื่อสถานที่</label>
+                                    <input type="text" class="form-control" id="addชื่อสถานที่" name="ชื่อสถานที่">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addประเภท" class="form-label">ประเภท</label>
+                                    <input type="text" class="form-control" id="addประเภท" name="ประเภท">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addภาค" class="form-label">ภาค</label>
+                                    <input type="text" class="form-control" id="addภาค" name="ภาค">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="addที่อยู่" class="form-label">ที่อยู่</label>
+                            <textarea class="form-control" id="addที่อยู่" name="ที่อยู่" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="addสถานะ" class="form-label">สถานะ</label>
+                                    <select class="form-control" id="addสถานะ" name="สถานะ">
+                                        <option value="ใช้งาน">ใช้งาน</option>
+                                        <option value="ไม่ใช้งาน">ไม่ใช้งาน</option>
+                                        <option value="ปิดปรับปรุง">ปิดปรับปรุง</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="form-group">
+                            <label for="addหมายเหตุ" class="form-label">หมายเหตุ</label>
+                            <textarea class="form-control" id="addหมายเหตุ" name="หมายเหตุ" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="addLocation()">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Location Modal -->
+    <div class="modal fade" id="editLocationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">แก้ไขข้อมูลสถานที่</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editLocationForm">
+                        <input type="hidden" id="editLocationId" name="id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editรหัสสถานที่" class="form-label">รหัสสถานที่ *</label>
+                                    <input type="text" class="form-control" id="editรหัสสถานที่" name="รหัสสถานที่" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editชื่อสถานที่" class="form-label">ชื่อสถานที่</label>
+                                    <input type="text" class="form-control" id="editชื่อสถานที่" name="ชื่อสถานที่">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editประเภท" class="form-label">ประเภท</label>
+                                    <input type="text" class="form-control" id="editประเภท" name="ประเภท">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editภาค" class="form-label">ภาค</label>
+                                    <input type="text" class="form-control" id="editภาค" name="ภาค">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editที่อยู่" class="form-label">ที่อยู่</label>
+                            <textarea class="form-control" id="editที่อยู่" name="ที่อยู่" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="editสถานะ" class="form-label">สถานะ</label>
+                                    <select class="form-control" id="editสถานะ" name="สถานะ">
+                                        <option value="ใช้งาน">ใช้งาน</option>
+                                        <option value="ไม่ใช้งาน">ไม่ใช้งาน</option>
+                                        <option value="ปิดปรับปรุง">ปิดปรับปรุง</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="form-group">
+                            <label for="editหมายเหตุ" class="form-label">หมายเหตุ</label>
+                            <textarea class="form-control" id="editหมายเหตุ" name="หมายเหตุ" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" onclick="updateLocation()">บันทึกการแก้ไข</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // โหลดข้อมูลสถานที่เมื่อหน้าเว็บโหลดเสร็จ
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLocations();
+        });
+
+        // ฟังก์ชันโหลดข้อมูลสถานที่
+        async function loadLocations() {
+            try {
+                const response = await fetch('/api/location');
+                const locations = await response.json();
+                
+                const tbody = document.getElementById('locationTableBody');
+                tbody.innerHTML = '';
+                
+                locations.forEach((location, index) => {
+                    const row = document.createElement('tr');
+                    
+                    // กำหนดสีสถานะ
+                    let statusClass = 'status-active';
+                    if (location.สถานะ === 'ไม่ใช้งาน') statusClass = 'status-inactive';
+                    else if (location.สถานะ === 'ปิดปรับปรุง') statusClass = 'status-maintenance';
+                    
+                    row.innerHTML = `
+                        <td title="ลำดับที่ ${index + 1}">${index + 1}</td>
+                        <td title="${location.รหัสสถานที่ || ''}">${location.รหัสสถานที่ || ''}</td>
+                        <td title="${location.ชื่อสถานที่ || ''}">${location.ชื่อสถานที่ || ''}</td>
+                        <td title="${location.ประเภท || ''}">${location.ประเภท || ''}</td>
+                        <td title="${location.ที่อยู่ || ''}">${location.ที่อยู่ || ''}</td>
+                        <td title="${location.ภาค || ''}">${location.ภาค || ''}</td>
+                        <td title="${location.สถานะ || ''}"><span class="status-badge ${statusClass}">${location.สถานะ || ''}</span></td>
+                        <td title="${location.หมายเหตุ || ''}">${location.หมายเหตุ || ''}</td>
+                        <% if (user.role === 'Officer' || user.role === 'Admin') { %>
+                            <td title="จัดการข้อมูล">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-warning" onclick="editLocation(${location.id})">
+                                        แก้ไข
+                                    </button>
+                                    <% if (user.role === 'Admin') { %>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteLocation(${location.id})">
+                                            ลบ
+                                        </button>
+                                    <% } %>
+                                </div>
+                            </td>
+                        <% } %>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการโหลดข้อมูล:', error);
+                alert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+            }
+        }
+
+        // ฟังก์ชันเพิ่มสถานที่ใหม่
+        async function addLocation() {
+            const form = document.getElementById('addLocationForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/location', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('เพิ่มข้อมูลเรียบร้อย');
+                    form.reset();
+                    bootstrap.Modal.getInstance(document.getElementById('addLocationModal')).hide();
+                    loadLocations();
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + result.error);
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                alert('เกิดข้อผิดพลาดในการเพิ่มข้อมูล');
+            }
+        }
+
+        // ฟังก์ชันแก้ไขสถานที่
+        async function editLocation(id) {
+            try {
+                const response = await fetch(`/api/location/${id}`);
+                const location = await response.json();
+                
+                if (response.ok) {
+                    // เติมข้อมูลในฟอร์มแก้ไข
+                    document.getElementById('editLocationId').value = location.id;
+                    document.getElementById('editรหัสสถานที่').value = location.รหัสสถานที่ || '';
+                    document.getElementById('editชื่อสถานที่').value = location.ชื่อสถานที่ || '';
+                    document.getElementById('editประเภท').value = location.ประเภท || '';
+                    document.getElementById('editที่อยู่').value = location.ที่อยู่ || '';
+                    document.getElementById('editภาค').value = location.ภาค || '';
+                    document.getElementById('editสถานะ').value = location.สถานะ || 'ใช้งาน';
+
+                    document.getElementById('editหมายเหตุ').value = location.หมายเหตุ || '';
+                    
+                    // แสดง modal
+                    new bootstrap.Modal(document.getElementById('editLocationModal')).show();
+                } else {
+                    alert('ไม่พบข้อมูลที่ต้องการแก้ไข');
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                alert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+            }
+        }
+
+        // ฟังก์ชันอัปเดตสถานที่
+        async function updateLocation() {
+            const form = document.getElementById('editLocationForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            const id = data.id;
+            
+            try {
+                const response = await fetch(`/api/location/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('อัปเดตข้อมูลเรียบร้อย');
+                    bootstrap.Modal.getInstance(document.getElementById('editLocationModal')).hide();
+                    loadLocations();
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + result.error);
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                alert('เกิดข้อผิดพลาดในการอัปเดตข้อมูล');
+            }
+        }
+
+        // ฟังก์ชันลบสถานที่
+        async function deleteLocation(id) {
+            if (confirm('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?')) {
+                try {
+                    const response = await fetch(`/api/location/${id}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        alert('ลบข้อมูลเรียบร้อย');
+                        loadLocations();
+                    } else {
+                        alert('เกิดข้อผิดพลาด: ' + result.error);
+                    }
+                } catch (error) {
+                    console.error('เกิดข้อผิดพลาด:', error);
+                    alert('เกิดข้อผิดพลาดในการลบข้อมูล');
+                }
+            }
+        }
+
+        // ฟังก์ชัน Export ข้อมูล
+        function handleExport() {
+            const now = new Date();
+            const timestamp = now.getFullYear() + 
+                              String(now.getMonth() + 1).padStart(2, '0') + 
+                              String(now.getDate()).padStart(2, '0') + '_' +
+                              String(now.getHours()).padStart(2, '0') + 
+                              String(now.getMinutes()).padStart(2, '0') + 
+                              String(now.getSeconds()).padStart(2, '0');
+            
+            const filename = `location_${timestamp}.csv`;
+            window.location.href = `/export/location?filename=${encodeURIComponent(filename)}`;
+        }
+
+        // ฟังก์ชัน Import ข้อมูล
+        function handleImport() {
+            <% if (user.role === 'Officer' || user.role === 'Admin') { %>  
+            // สร้าง Modal สำหรับ Import
+            const modalHtml = `
+                <div class="modal fade" id="importLocationModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Import ข้อมูลสถานที่</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="importLocationForm" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <label for="importFile" class="form-label">เลือกไฟล์ (CSV, Excel)</label>
+                                        <input type="file" class="form-control" id="importFile" name="file" accept=".csv,.xlsx,.xls" required>
+                                        <div class="form-text">รองรับไฟล์ CSV และ Excel (.xlsx, .xls)</div>
+                                    </div>
+                                    
+                                    <div class="alert alert-info">
+                                        <h6 class="alert-heading">ตัวอย่างรูปแบบไฟล์:</h6>
+                                        <p class="mb-2"><strong>คอลัมน์ที่ต้องมี:</strong></p>
+                                        <small class="d-block mb-1">รหัสสถานที่, ชื่อสถานที่, ประเภท, ที่อยู่, ภาค, สถานะ, หมายเหตุ</small>
+                                        
+                                        <hr class="my-2">
+                                        <p class="mb-1"><strong>ตัวอย่างข้อมูล:</strong></p>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered">
+                                                <thead class="table-light">
+                                                    <tr style="font-size: 0.75rem;">
+                                                        <th>รหัสสถานที่</th>
+                                                        <th>ชื่อสถานที่</th>
+                                                        <th>ประเภท</th>
+                                                        <th>ที่อยู่</th>
+                                                        <th>ภาค</th>
+                                                        <th>สถานะ</th>
+                                                        <th>หมายเหตุ</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr style="font-size: 0.75rem;">
+                                                        <td>LOC001</td>
+                                                        <td>อาคาร A</td>
+                                                        <td>อาคาร</td>
+                                                        <td>123 ถนนสุขุมวิท</td>
+                                                        <td>กรุงเทพฯ</td>
+                                                        <td>ใช้งาน</td>
+                                                        <td>-</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                                <button type="button" class="btn btn-primary" onclick="importLocationData()">Import ข้อมูล</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // เพิ่ม Modal ลงใน DOM
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // แสดง Modal
+            const modal = new bootstrap.Modal(document.getElementById('importLocationModal'));
+            modal.show();
+            
+            // ลบ Modal เมื่อปิด
+            document.getElementById('importLocationModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+            <% } else { %>
+            alert('คุณไม่มีสิทธิ์ในการ Import ข้อมูล');
+            <% } %>
+        }
+
+        // ฟังก์ชัน Import ข้อมูลจากไฟล์
+        function importLocationData() {
+            const form = document.getElementById('importLocationForm');
+            const formData = new FormData(form);
+            
+            const importButton = document.querySelector('#importLocationModal .btn-primary');
+            const originalText = importButton.textContent;
+            importButton.textContent = 'กำลัง Import...';
+            importButton.disabled = true;
+            
+            fetch('/api/location/import', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
+            .then(result => {
+                let message = `Import เสร็จสิ้น!\nเพิ่มข้อมูลสำเร็จ: ${result.imported} รายการ`;
+                if (result.skipped > 0) {
+                    message += `\nข้ามข้อมูล: ${result.skipped} รายการ`;
+                }
+                if (result.errors && result.errors.length > 0) {
+                    message += `\n\nข้อผิดพลาด:\n${result.errors.slice(0, 5).join('\n')}`;
+                    if (result.errors.length > 5) {
+                        message += `\n... และอีก ${result.errors.length - 5} ข้อผิดพลาด`;
+                    }
+                }
+                alert(message);
+                const modal = bootstrap.Modal.getInstance(document.getElementById('importLocationModal'));
+                modal.hide();
+                loadLocations(); // โหลดข้อมูลใหม่
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('เกิดข้อผิดพลาดในการ Import ข้อมูล: ' + (error.error || error.message));
+            })
+            .finally(() => {
+                importButton.textContent = originalText;
+                importButton.disabled = false;
+            });
+        }
+
+        // ฟังก์ชันค้นหาและกรองข้อมูลในตาราง
+        function searchTable() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const regionFilter = document.getElementById('regionFilter').value;
+            const tableBody = document.getElementById('locationTableBody');
+            const rows = tableBody.getElementsByTagName('tr');
+
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                let showRow = true;
+
+                // ตรวจสอบการค้นหาข้อความ
+                if (searchInput) {
+                    let found = false;
+                    for (let j = 0; j < cells.length - 1; j++) { // ไม่รวมคอลัมน์การจัดการ
+                        const cellText = cells[j].textContent.toLowerCase();
+                        if (cellText.includes(searchInput)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) showRow = false;
+                }
+
+                // ตรวจสอบการกรองตามสถานะ
+                if (statusFilter && showRow) {
+                    const statusCell = cells[5]; // คอลัมน์สถานะ (index 5)
+                    if (statusCell && !statusCell.textContent.includes(statusFilter)) {
+                        showRow = false;
+                    }
+                }
+
+                // ตรวจสอบการกรองตามภาค
+                if (regionFilter && showRow) {
+                    const regionCell = cells[4]; // คอลัมน์ภาค (index 4)
+                    if (regionCell && regionCell.textContent !== regionFilter) {
+                        showRow = false;
+                    }
+                }
+
+                // แสดงหรือซ่อนแถว
+                row.style.display = showRow ? '' : 'none';
+            }
+        }
+
+        // ฟังก์ชันล้างการค้นหา
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('regionFilter').value = '';
+            searchTable();
+        }
+    </script>
+</body>
+</html>
