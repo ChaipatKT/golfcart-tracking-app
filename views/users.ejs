@@ -204,7 +204,9 @@
   </header>
 
   <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
       <h2>@USER👥</h2>
       <div>
         <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
@@ -382,7 +384,13 @@
     function initializePage() {
       setupSearchListeners();
       setupInfiniteScroll();
-      loadUsers(1, '', '', false, true);
+      // ตรวจสอบว่า tbody element มีอยู่จริงหรือไม่
+      const tbody = document.getElementById('userTableBody');
+      if (tbody) {
+        loadUsers(1, '', '', false, true);
+      } else {
+        console.error('userTableBody element not found');
+      }
     }
 
     // ตั้งค่า event listeners สำหรับการค้นหา
@@ -408,8 +416,10 @@
       if (!append || page === 1) {
         currentPage = 1;
         hasMoreData = true;
-        const tbody = document.getElementById('userTableBody');
-        tbody.innerHTML = '';
+        if (!append) {
+          const tbody = document.getElementById('userTableBody');
+          if (tbody) tbody.innerHTML = '';
+        }
         isSearchMode = false;
       }
       
@@ -556,7 +566,7 @@
         // ถ้าไม่มีการค้นหา ให้กลับไปใช้ pagination ปกติ
         isSearchMode = false;
         lastSearchQuery = '';
-        loadUsers(1, '', '', false, true);
+        loadUsers(1, '', '', true, true);
         return;
       }
       
@@ -571,7 +581,7 @@
       lastSearchQuery = queryKey;
       isSearchMode = true;
       hasMoreData = true;
-      loadUsers(1, searchInput, roleFilter, false, true);
+      loadUsers(1, searchInput, roleFilter, true, true);
     }
 
     // ฟังก์ชันล้างการค้นหา (ปรับปรุงให้ล้าง cache)
@@ -585,7 +595,7 @@
       searchCache.clear();
       
       hasMoreData = true;
-      loadUsers(1, '', '', false, true);
+      loadUsers(1, '', '', true, true);
     }
 
     // ฟังก์ชันล้าง cache เมื่อมีการเปลี่ยนแปลงข้อมูล
@@ -635,7 +645,7 @@
         
         // ล้าง cache และโหลดข้อมูลผู้ใช้ใหม่
         clearUserCache();
-        loadUsers(1, '', '', false, true);
+        loadUsers(1, '', '', true, true);
         
         // แสดงข้อความสำเร็จ
         alert('เพิ่มผู้ใช้เรียบร้อยแล้ว');
@@ -705,7 +715,7 @@
         
         // ล้าง cache และโหลดข้อมูลผู้ใช้ใหม่
         clearUserCache();
-        loadUsers(1, '', '', false, true);
+        loadUsers(1, '', '', true, true);
         
         // แสดงข้อความสำเร็จ
         alert('แก้ไขข้อมูลผู้ใช้เรียบร้อยแล้ว');
@@ -752,7 +762,7 @@
         
         // ล้าง cache และโหลดข้อมูลผู้ใช้ใหม่
         clearUserCache();
-        loadUsers(1, '', '', false, true);
+        loadUsers(1, '', '', true, true);
         
         // แสดงข้อความสำเร็จ
         alert('ลบผู้ใช้เรียบร้อยแล้ว');

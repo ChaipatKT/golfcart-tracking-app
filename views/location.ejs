@@ -282,7 +282,9 @@
   </header>
 
   <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
       <h2>ข้อมูลสถานที่🌏</h2>
       <div>
         <a href="/" class="btn btn-secondary me-2">🏠กลับหน้าหลัก</a>
@@ -534,9 +536,9 @@
                                         แก้ไข
                                     </button>
                                     <% if (user.role === 'Admin') { %>
-                                        <button class="btn btn-sm btn-danger" onclick="deleteLocation(${location.id})">
-                                            ลบ
-                                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteLocation(${location.id})">
+                             ลบ
+                         </button>
                                     <% } %>
                                 </div>
                             </td>
@@ -678,9 +680,12 @@
             window.location.href = `/export/location?filename=${encodeURIComponent(filename)}`;
         }
 
+        // ตัวแปรสำหรับตรวจสอบสิทธิ์
+        const canImport = <% if (user.role === 'Officer' || user.role === 'Admin') { %>true<% } else { %>false<% } %>;
+        
         // ฟังก์ชัน Import ข้อมูล
         function handleImport() {
-            <% if (user.role === 'Officer' || user.role === 'Admin') { %>  
+            if (canImport) {
             // สร้าง Modal สำหรับ Import
             const modalHtml = `
                 <div class="modal fade" id="importLocationModal" tabindex="-1">
@@ -754,9 +759,9 @@
             document.getElementById('importLocationModal').addEventListener('hidden.bs.modal', function() {
                 this.remove();
             });
-            <% } else { %>
-            alert('คุณไม่มีสิทธิ์ในการ Import ข้อมูล');
-            <% } %>
+            } else {
+                alert('คุณไม่มีสิทธิ์ในการ Import ข้อมูล');
+            }
         }
 
         // ฟังก์ชัน Import ข้อมูลจากไฟล์

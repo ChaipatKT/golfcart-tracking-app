@@ -123,6 +123,11 @@ app.get('/cosmeticlog', authController.requireLogin, (req, res) => {
   res.render('cosmeticlog', { user: req.session.user });
 });
 
+// route สำหรับหน้าจัดการผู้ใช้ (เฉพาะ Admin เท่านั้น)
+app.get('/users', authController.requireLogin, authController.requireRole(['Admin']), (req, res) => {
+  res.render('users', { user: req.session.user });
+});
+
 // route สำหรับหน้า Dashboard
 const dashboardController = require('./controllers/dashboardController');
 app.get('/dashboard', authController.requireLogin, dashboardController.getDashboard);

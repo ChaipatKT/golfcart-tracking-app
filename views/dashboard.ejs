@@ -230,10 +230,12 @@
   </header>
 
   <div class="container">
-    <div class="welcome-box">
-      <h2>ยินดีต้อนรับ <%= user.username %></h2>
-      <p>คุณได้เข้าสู่ระบบในฐานะ: <%= user.role %></p>
-    </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="welcome-box">
+                  <h2>ยินดีต้อนรับ <%= user.username %></h2>
+                  <p>คุณได้เข้าสู่ระบบในฐานะ: <%= user.role %></p>
+                </div>
 
 
 
@@ -708,6 +710,16 @@
             }
           }
         });
+      } else {
+        // แสดงข้อความเมื่อไม่มีข้อมูล
+        const trackingCanvas = document.getElementById('trackingChart');
+        if (trackingCanvas) {
+          const ctx = trackingCanvas.getContext('2d');
+          ctx.font = '16px Arial';
+          ctx.fillStyle = '#6c757d';
+          ctx.textAlign = 'center';
+          ctx.fillText('ไม่มีข้อมูลการเคลื่อนย้าย', trackingCanvas.width / 2, trackingCanvas.height / 2);
+        }
       }
 
       // กราฟ Cosmetic Log
@@ -768,6 +780,16 @@
           },
           plugins: [dataLabelsPlugin]
         });
+      } else {
+        // แสดงข้อความเมื่อไม่มีข้อมูล
+        const cosmeticCanvas = document.getElementById('cosmeticChart');
+        if (cosmeticCanvas) {
+          const ctx = cosmeticCanvas.getContext('2d');
+          ctx.font = '16px Arial';
+          ctx.fillStyle = '#6c757d';
+          ctx.textAlign = 'center';
+          ctx.fillText('ไม่มีข้อมูล Cosmetic Log', cosmeticCanvas.width / 2, cosmeticCanvas.height / 2);
+        }
       }
 
       // กราฟสัญญาที่จะหมดอายุ
@@ -895,45 +917,57 @@
       });
 
       // กราฟชาร์จเจอร์
-      createChartSafely('chargerChart', {
-        type: 'bar',
-        data: {
-          labels: ['ใช้งาน', 'พร้อมใช้'],
-          datasets: [{
-            label: 'จำนวน (เครื่อง)',
-            data: [chargerData.in_use, chargerData.available],
-            backgroundColor: ['#ffc107', '#28a745'],
-            borderColor: ['#d39e00', '#1e7e34'],
-            borderWidth: 1
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: {
-              display: false
+      if (chargerData.total > 0) {
+        createChartSafely('chargerChart', {
+          type: 'bar',
+          data: {
+            labels: ['ใช้งาน', 'พร้อมใช้'],
+            datasets: [{
+              label: 'จำนวน (เครื่อง)',
+              data: [chargerData.in_use, chargerData.available],
+              backgroundColor: ['#ffc107', '#28a745'],
+              borderColor: ['#d39e00', '#1e7e34'],
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                display: false
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const value = context.parsed.y;
+                    const percentage = calculatePercentage(value, chargerData.total);
+                    return `${context.label}: ${value} เครื่อง (${percentage}%)`;
+                  }
+                }
+              }
             },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  const value = context.parsed.y;
-                  const percentage = calculatePercentage(value, chargerData.total);
-                  return `${context.label}: ${value} เครื่อง (${percentage}%)`;
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1
                 }
               }
             }
           },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                stepSize: 1
-              }
-            }
-          }
-        },
-        plugins: [dataLabelsPlugin]
-      });
+          plugins: [dataLabelsPlugin]
+        });
+      } else {
+        // แสดงข้อความเมื่อไม่มีข้อมูล
+        const chargerCanvas = document.getElementById('chargerChart');
+        if (chargerCanvas) {
+          const ctx = chargerCanvas.getContext('2d');
+          ctx.font = '16px Arial';
+          ctx.fillStyle = '#6c757d';
+          ctx.textAlign = 'center';
+          ctx.fillText('ไม่มีข้อมูลชาร์จเจอร์', chargerCanvas.width / 2, chargerCanvas.height / 2);
+        }
+      }
 
       // กราฟรถกอล์ฟตามภาค
       const regionLabels = regionData.map(item => item.ภาค || 'ไม่ระบุ');
@@ -1035,5 +1069,8 @@
       });
     }
   </script>
+</div>
+</div>
+</div>
 </body>
 </html>

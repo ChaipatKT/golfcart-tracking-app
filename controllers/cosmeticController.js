@@ -1,10 +1,27 @@
 const db = require('../database/initDB');
 
 exports.getAllCosmeticLogs = (req, res) => {
-  const sql = `SELECT * FROM CosmeticLog ORDER BY วันที่บันทึก DESC`;
-  db.all(sql, [], (err, rows) => {
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 50;
+  const search = req.query.search || '';
+  const offset = (page - 1) * limit;
+  
+  let sql = `SELECT * FROM CosmeticLog`;
+  let params = [];
+  
+  // เพิ่มเงื่อนไขการค้นหา
+  if (search) {
+    sql += ` WHERE ซีเรียลรถ LIKE ? OR เบอร์รถ LIKE ? OR สถานที่ LIKE ? OR รายการ LIKE ? OR ผู้ดำเนินการ LIKE ?`;
+    const searchParam = `%${search}%`;
+    params = [searchParam, searchParam, searchParam, searchParam, searchParam];
+  }
+  
+  sql += ` ORDER BY วันที่บันทึก DESC LIMIT ? OFFSET ?`;
+  params.push(limit, offset);
+  
+  db.all(sql, params, (err, rows) => {
     if (err) return res.status(500).json({ error: err.message });
-    res.json(rows);
+    res.json({ data: rows, page, limit, total: rows.length });
   });
 };
 
