@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบ API Tracking</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px; }
+        button:hover { background-color: #0056b3; }
+        button.secondary { background-color: #6c757d; }
+        button.secondary:hover { background-color: #545b62; }
+        .result { margin-top: 20px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; background-color: #f8f9fa; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .warning { background-color: #fff3cd; border-color: #ffeaa7; color: #856404; }
+        .section { margin-bottom: 30px; padding: 20px; border: 1px solid #ddd; border-radius: 4px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ทดสอบ API Tracking</h1>
+        
+        <!-- Login Section -->
+        <div id="loginSection" class="section">
+            <h2>เข้าสู่ระบบ</h2>
+            <div class="form-group">
+                <label for="username">ชื่อผู้ใช้</label>
+                <input type="text" id="username" value="admin">
+            </div>
+            <div class="form-group">
+                <label for="password">รหัสผ่าน</label>
+                <input type="password" id="password" value="admin123">
+            </div>
+            <button onclick="login()">เข้าสู่ระบบ</button>
+            <button class="secondary" onclick="checkLoginStatus()">ตรวจสอบสถานะการเข้าสู่ระบบ</button>
+        </div>
+        
+        <!-- Test Section -->
+        <div id="testSection" class="section">
+            <h2>ทดสอบเพิ่มข้อมูล Tracking</h2>
+            <form id="testForm">
+                <div class="form-group">
+                    <label for="วันที่บันทึก">วันที่บันทึก (จำเป็น)</label>
+                    <input type="date" id="วันที่บันทึก" name="วันที่บันทึก" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="วันที่เคลื่อนย้าย_ติดตั้ง">วันที่เคลื่อนย้าย/ติดตั้ง</label>
+                    <input type="date" id="วันที่เคลื่อนย้าย_ติดตั้ง" name="วันที่เคลื่อนย้าย_ติดตั้ง">
+                </div>
+                
+                <div class="form-group">
+                    <label for="ประเภท">ประเภท</label>
+                    <select id="ประเภท" name="ประเภท">
+                        <option value="">เลือกประเภท</option>
+                        <option value="รถกอล์ฟ">รถกอล์ฟ</option>
+                        <option value="แบตเตอรี่">แบตเตอรี่</option>
+                        <option value="ชาร์จเจอร์">ชาร์จเจอร์</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ซีเรียล">ซีเรียล (จำเป็น)</label>
+                    <input type="text" id="ซีเรียล" name="ซีเรียล" value="TEST001" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="จากสถานที่_ต้นทาง">จากสถานที่(ต้นทาง)</label>
+                    <input type="text" id="จากสถานที่_ต้นทาง" name="จากสถานที่_ต้นทาง" value="คลังสินค้า">
+                </div>
+                
+                <div class="form-group">
+                    <label for="ไปยังสถานที่_ปลายทาง">ไปยังสถานที่(ปลายทาง)</label>
+                    <input type="text" id="ไปยังสถานที่_ปลายทาง" name="ไปยังสถานที่_ปลายทาง" value="สนามกอล์ฟ A">
+                </div>
+                
+                <div class="form-group">
+                    <label for="สถานะ">สถานะ</label>
+                    <select id="สถานะ" name="สถานะ">
+                        <option value="">เลือกสถานะ</option>
+                        <option value="ติดสัญญา">ติดสัญญา</option>
+                        <option value="สแปร์">สแปร์</option>
+                        <option value="พร้อมใช้" selected>พร้อมใช้</option>
+                        <option value="รอซ่อม">รอซ่อม</option>
+                        <option value="อยู่ในรถ">อยู่ในรถ</option>
+                        <option value="เสื่อมแล้ว">เสื่อมแล้ว</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="สาเหตุการย้าย">สาเหตุการย้าย</label>
+                    <input type="text" id="สาเหตุการย้าย" name="สาเหตุการย้าย" value="ทดสอบระบบ">
+                </div>
+                
+                <div class="form-group">
+                    <label for="อ้างอิงสัญญา">อ้างอิงสัญญา</label>
+                    <input type="text" id="อ้างอิงสัญญา" name="อ้างอิงสัญญา">
+                </div>
+                
+                <div class="form-group">
+                    <label for="ผู้ดำเนินการ">ผู้ดำเนินการ</label>
+                    <input type="text" id="ผู้ดำเนินการ" name="ผู้ดำเนินการ" value="ผู้ดูแลระบบ">
+                </div>
+                
+                <div class="form-group">
+                    <label for="รายการ">รายการ</label>
+                    <select id="รายการ" name="รายการ">
+                        <option value="">เลือกรายการ</option>
+                        <option value="บอดี้หน้า-หลัง">บอดี้หน้า-หลัง</option>
+                        <option value="หลังคา">หลังคา</option>
+                        <option value="เบาะนั่ง-พิง">เบาะนั่ง-พิง</option>
+                        <option value="อื่นๆ" selected>อื่นๆ</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="หมายเหตุ">หมายเหตุ</label>
+                    <textarea id="หมายเหตุ" name="หมายเหตุ" rows="3">ทดสอบการเพิ่มข้อมูล tracking</textarea>
+                </div>
+                
+                <button type="button" onclick="testAddTracking()">ทดสอบเพิ่มข้อมูล Tracking</button>
+                <button type="button" class="secondary" onclick="testGetTrackings()">ทดสอบดึงข้อมูล Tracking</button>
+            </form>
+        </div>
+        
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+    
+    <script>
+        // ตั้งค่าวันที่เริ่มต้น
+        document.getElementById('วันที่บันทึก').value = new Date().toISOString().split('T')[0];
+        
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+                });
+                
+                resultDiv.style.display = 'block';
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ เข้าสู่ระบบสำเร็จ!</h3>
+                        <p>ตอนนี้คุณสามารถทดสอบ API Tracking ได้แล้ว</p>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ เข้าสู่ระบบไม่สำเร็จ!</h3>
+                        <p>Status: ${response.status}</p>
+                        <p>กรุณาตรวจสอบชื่อผู้ใช้และรหัสผ่าน</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>❌ เกิดข้อผิดพลาดในการเชื่อมต่อ!</h3>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function checkLoginStatus() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const response = await fetch('/');
+                
+                resultDiv.style.display = 'block';
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ คุณได้เข้าสู่ระบบแล้ว!</h3>
+                        <p>สามารถใช้งาน API ได้</p>
+                    `;
+                } else if (response.status === 302 || response.url.includes('/login')) {
+                    resultDiv.className = 'result warning';
+                    resultDiv.innerHTML = `
+                        <h3>⚠️ คุณยังไม่ได้เข้าสู่ระบบ!</h3>
+                        <p>กรุณาเข้าสู่ระบบก่อนทดสอบ API</p>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ เกิดข้อผิดพลาด!</h3>
+                        <p>Status: ${response.status}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>❌ เกิดข้อผิดพลาดในการเชื่อมต่อ!</h3>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testGetTrackings() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                const response = await fetch('/api/tracking');
+                const result = await response.json();
+                
+                resultDiv.style.display = 'block';
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ ดึงข้อมูล Tracking สำเร็จ!</h3>
+                        <p><strong>จำนวนข้อมูล:</strong> ${result.length || 0} รายการ</p>
+                        <p><strong>ข้อมูลล่าสุด 3 รายการ:</strong></p>
+                        <pre>${JSON.stringify(result.slice(0, 3), null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ ดึงข้อมูลไม่สำเร็จ!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Error:</strong> ${result.error || 'ไม่ทราบสาเหตุ'}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>❌ เกิดข้อผิดพลาดในการเชื่อมต่อ!</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testAddTracking() {
+            const form = document.getElementById('testForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            const resultDiv = document.getElementById('result');
+            
+            // แสดงข้อมูลที่จะส่ง
+            console.log('ข้อมูลที่จะส่ง:', data);
+            
+            try {
+                const response = await fetch('/api/tracking', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                resultDiv.style.display = 'block';
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ เพิ่มข้อมูล Tracking สำเร็จ!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Message:</strong> ${result.message || 'เพิ่มข้อมูลเรียบร้อย'}</p>
+                        <p><strong>Tracking ID:</strong> ${result.trackingId || 'N/A'}</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                    
+                    // เพิ่มเลขซีเรียลสำหรับการทดสอบครั้งต่อไป
+                    const currentSerial = document.getElementById('ซีเรียล').value;
+                    const match = currentSerial.match(/TEST(\d+)/);
+                    if (match) {
+                        const nextNumber = parseInt(match[1]) + 1;
+                        document.getElementById('ซีเรียล').value = `TEST${nextNumber.toString().padStart(3, '0')}`;
+                    }
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ เพิ่มข้อมูลไม่สำเร็จ!</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Error:</strong> ${result.error || 'ไม่ทราบสาเหตุ'}</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาด:', error);
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>❌ เกิดข้อผิดพลาดในการเชื่อมต่อ!</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p>กรุณาตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่และคุณได้เข้าสู่ระบบแล้ว</p>
+                `;
+            }
+        }
+        
+        // ตรวจสอบสถานะการเข้าสู่ระบบเมื่อโหลดหน้า
+        window.onload = function() {
+            checkLoginStatus();
+        };
+    </script>
+</body>
+</html>

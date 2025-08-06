@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบการลบข้อมูล Tracking</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1 class="text-center mb-4">🧪 ทดสอบการลบข้อมูล Tracking</h1>
+        
+        <!-- ทดสอบการตรวจสอบสิทธิ์ผู้ใช้ -->
+        <div class="test-section">
+            <h3>1. ตรวจสอบสิทธิ์ผู้ใช้ปัจจุบัน</h3>
+            <button class="btn btn-primary" onclick="checkUserRole()">ตรวจสอบสิทธิ์</button>
+            <div id="userRoleResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- ทดสอบการดึงข้อมูล Tracking -->
+        <div class="test-section">
+            <h3>2. ดึงข้อมูล Tracking ทั้งหมด</h3>
+            <button class="btn btn-info" onclick="loadTrackingData()">โหลดข้อมูล</button>
+            <div id="trackingDataResult" class="result" style="display: none;"></div>
+            <div id="trackingList" style="margin-top: 15px;"></div>
+        </div>
+
+        <!-- ทดสอบการลบข้อมูล -->
+        <div class="test-section">
+            <h3>3. ทดสอบการลบข้อมูล</h3>
+            <div class="mb-3">
+                <label for="trackingIdInput" class="form-label">ID ของข้อมูลที่ต้องการลบ:</label>
+                <input type="number" class="form-control" id="trackingIdInput" placeholder="กรอก ID">
+            </div>
+            <button class="btn btn-danger" onclick="testDeleteTracking()">ทดสอบลบข้อมูล</button>
+            <div id="deleteResult" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- ข้อมูลการดีบัก -->
+        <div class="test-section">
+            <h3>4. ข้อมูลการดีบัก</h3>
+            <div id="debugInfo" class="info" style="display: none;"></div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-secondary">🏠 กลับหน้าหลัก</a>
+            <a href="/tracking" class="btn btn-success">📦 ไปหน้า Tracking</a>
+        </div>
+    </div>
+
+    <script>
+        // ตรวจสอบสิทธิ์ผู้ใช้
+        async function checkUserRole() {
+            const resultDiv = document.getElementById('userRoleResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'กำลังตรวจสอบ...';
+            resultDiv.className = 'result info';
+
+            try {
+                const response = await fetch('/api/users/me');
+                if (response.ok) {
+                    const user = await response.json();
+                    resultDiv.innerHTML = `
+                        <strong>ข้อมูลผู้ใช้:</strong><br>
+                        - ชื่อผู้ใช้: ${user.username}<br>
+                        - สิทธิ์: ${user.role}<br>
+                        - สามารถลบข้อมูล Tracking: ${user.role === 'Admin' ? '✅ ได้' : '❌ ไม่ได้'}
+                    `;
+                    resultDiv.className = user.role === 'Admin' ? 'result success' : 'result error';
+                } else {
+                    resultDiv.innerHTML = 'ไม่สามารถดึงข้อมูลผู้ใช้ได้ - อาจยังไม่ได้ล็อกอิน';
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `เกิดข้อผิดพลาด: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        // โหลดข้อมูล Tracking
+        async function loadTrackingData() {
+            const resultDiv = document.getElementById('trackingDataResult');
+            const listDiv = document.getElementById('trackingList');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'กำลังโหลดข้อมูล...';
+            resultDiv.className = 'result info';
+
+            try {
+                const response = await fetch('/api/tracking');
+                if (response.ok) {
+                    const result = await response.json();
+                    const trackings = result.data || result || [];
+                    
+                    resultDiv.innerHTML = `โหลดข้อมูลสำเร็จ - พบ ${trackings.length} รายการ`;
+                    resultDiv.className = 'result success';
+
+                    // แสดงรายการข้อมูล
+                    if (trackings.length > 0) {
+                        let listHTML = '<h5>รายการข้อมูล Tracking:</h5><div class="table-responsive"><table class="table table-sm"><thead><tr><th>ID</th><th>ซีเรียล</th><th>ประเภท</th><th>สถานะ</th><th>วันที่บันทึก</th></tr></thead><tbody>';
+                        
+                        trackings.slice(0, 10).forEach(tracking => {
+                            listHTML += `
+                                <tr>
+                                    <td>${tracking.id}</td>
+                                    <td>${tracking.ซีเรียล || ''}</td>
+                                    <td>${tracking.ประเภท || ''}</td>
+                                    <td>${tracking.สถานะ || ''}</td>
+                                    <td>${tracking.วันที่บันทึก || ''}</td>
+                                </tr>
+                            `;
+                        });
+                        
+                        listHTML += '</tbody></table></div>';
+                        if (trackings.length > 10) {
+                            listHTML += `<p class="text-muted">แสดง 10 รายการแรกจากทั้งหมด ${trackings.length} รายการ</p>`;
+                        }
+                        listDiv.innerHTML = listHTML;
+                    } else {
+                        listDiv.innerHTML = '<p class="text-muted">ไม่พบข้อมูล Tracking</p>';
+                    }
+                } else {
+                    const errorData = await response.json();
+                    resultDiv.innerHTML = `เกิดข้อผิดพลาด: ${errorData.error || response.statusText}`;
+                    resultDiv.className = 'result error';
+                    listDiv.innerHTML = '';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `เกิดข้อผิดพลาด: ${error.message}`;
+                resultDiv.className = 'result error';
+                listDiv.innerHTML = '';
+            }
+        }
+
+        // ทดสอบการลบข้อมูล
+        async function testDeleteTracking() {
+            const trackingId = document.getElementById('trackingIdInput').value;
+            const resultDiv = document.getElementById('deleteResult');
+            const debugDiv = document.getElementById('debugInfo');
+            
+            if (!trackingId) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = 'กรุณากรอก ID ของข้อมูลที่ต้องการลบ';
+                resultDiv.className = 'result error';
+                return;
+            }
+
+            if (!confirm(`คุณแน่ใจหรือไม่ที่จะลบข้อมูล Tracking ID: ${trackingId}?`)) {
+                return;
+            }
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'กำลังลบข้อมูล...';
+            resultDiv.className = 'result info';
+
+            debugDiv.style.display = 'block';
+            debugDiv.innerHTML = `
+                <strong>ข้อมูลการดีบัก:</strong><br>
+                - URL: /api/tracking/${trackingId}<br>
+                - Method: DELETE<br>
+                - เวลาเริ่มต้น: ${new Date().toLocaleString()}<br>
+            `;
+
+            try {
+                const response = await fetch(`/api/tracking/${trackingId}`, {
+                    method: 'DELETE'
+                });
+
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch {
+                    result = { message: responseText };
+                }
+
+                debugDiv.innerHTML += `
+                    - Status Code: ${response.status}<br>
+                    - Response: ${JSON.stringify(result, null, 2)}<br>
+                    - เวลาสิ้นสุด: ${new Date().toLocaleString()}<br>
+                `;
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `✅ ลบข้อมูลสำเร็จ: ${result.message}`;
+                    resultDiv.className = 'result success';
+                    
+                    // รีเฟรชข้อมูล
+                    setTimeout(() => {
+                        loadTrackingData();
+                    }, 1000);
+                } else {
+                    resultDiv.innerHTML = `❌ ลบข้อมูลไม่สำเร็จ: ${result.error || result.message || 'ไม่ทราบสาเหตุ'}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ เกิดข้อผิดพลาด: ${error.message}`;
+                resultDiv.className = 'result error';
+                
+                debugDiv.innerHTML += `
+                    - Error: ${error.message}<br>
+                    - เวลาเกิดข้อผิดพลาด: ${new Date().toLocaleString()}<br>
+                `;
+            }
+        }
+
+        // โหลดข้อมูลเริ่มต้น
+        document.addEventListener('DOMContentLoaded', function() {
+            checkUserRole();
+        });
+    </script>
+</body>
+</html>

@@ -3,6 +3,9 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const userController = require('../controllers/userController');
 
+// ดึงข้อมูลผู้ใช้ปัจจุบัน (ทุกคนที่ล็อกอินแล้วเข้าถึงได้)
+router.get('/me', authController.requireLogin, userController.getCurrentUser);
+
 // ดึงข้อมูลผู้ใช้ทั้งหมด (เฉพาะ Admin เท่านั้น)
 router.get('/', authController.requireLogin, authController.requireRole(['Admin']), userController.getAllUsers);
 router.get('/search', authController.requireLogin, authController.requireRole(['Admin']), userController.searchAllUsers);

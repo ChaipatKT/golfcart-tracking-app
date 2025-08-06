@@ -239,3 +239,13 @@ exports.changePassword = async (req, res) => {
     }
   });
 };
+
+// ดึงข้อมูลผู้ใช้ปัจจุบัน
+exports.getCurrentUser = (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ error: 'ไม่ได้เข้าสู่ระบบ' });
+  }
+  
+  const { id, username, role } = req.session.user;
+  res.json({ id, username, role });
+};

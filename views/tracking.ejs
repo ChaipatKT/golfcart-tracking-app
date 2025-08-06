@@ -354,7 +354,6 @@
             <th>อ้างอิงสัญญา</th>
             <th>ผู้ดำเนินการ</th>
             <th>หมายเหตุ</th>
-            <th>รายการ</th>
             <% if (user.role === 'Officer' || user.role === 'Admin') { %>
                                 <th>จัดการ</th>
                             <% } %>
@@ -461,19 +460,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="addรายการ" class="form-label">รายการ</label>
-                                    <select class="form-control" id="addรายการ" name="รายการ">
-                                        <option value="">เลือกรายการ</option>
-                                        <option value="บอดี้หน้า-หลัง">บอดี้หน้า-หลัง</option>
-                                        <option value="หลังคา">หลังคา</option>
-                                        <option value="เบาะนั่ง-พิง">เบาะนั่ง-พิง</option>
-                                        <option value="อื่นๆ">อื่นๆ</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="addหมายเหตุ" class="form-label">หมายเหตุ</label>
                                     <textarea class="form-control" id="addหมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
@@ -585,19 +572,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="editรายการ" class="form-label">รายการ</label>
-                                    <select class="form-control" id="editรายการ" name="รายการ">
-                                        <option value="">เลือกรายการ</option>
-                                        <option value="บอดี้หน้า-หลัง">บอดี้หน้า-หลัง</option>
-                                        <option value="หลังคา">หลังคา</option>
-                                        <option value="เบาะนั่ง-พิง">เบาะนั่ง-พิง</option>
-                                        <option value="อื่นๆ">อื่นๆ</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="editหมายเหตุ" class="form-label">หมายเหตุ</label>
                                     <textarea class="form-control" id="editหมายเหตุ" name="หมายเหตุ" rows="3"></textarea>
@@ -823,7 +798,6 @@
                 <td title="${tracking.อ้างอิงสัญญา || ''}">${tracking.อ้างอิงสัญญา || ''}</td>
                 <td title="${tracking.ผู้ดำเนินการ || ''}">${tracking.ผู้ดำเนินการ || ''}</td>
                 <td title="${tracking.หมายเหตุ || ''}">${tracking.หมายเหตุ || ''}</td>
-                <td title="${tracking.รายการ || ''}">${tracking.รายการ || ''}</td>
             `;
             
             // เพิ่มคอลัมน์จัดการสำหรับ Officer และ Admin
@@ -914,8 +888,10 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             `;
             
-            const container = document.querySelector('.container-fluid');
-            container.insertBefore(alertDiv, container.firstChild);
+            const container = document.querySelector('.container');
+            if (container) {
+                container.insertBefore(alertDiv, container.firstChild);
+            }
             
             setTimeout(() => {
                 alertDiv.remove();
@@ -974,7 +950,6 @@
                     document.getElementById('editอ้างอิงสัญญา').value = tracking.อ้างอิงสัญญา || '';
                     document.getElementById('editผู้ดำเนินการ').value = tracking.ผู้ดำเนินการ || '';
                     document.getElementById('editหมายเหตุ').value = tracking.หมายเหตุ || '';
-                    document.getElementById('editรายการ').value = tracking.รายการ || '';
                     
                     // แสดง modal
                     new bootstrap.Modal(document.getElementById('editTrackingModal')).show();
@@ -1032,7 +1007,10 @@
                     if (response.ok) {
                         showAlert('ลบข้อมูลเรียบร้อย', 'success');
                         clearTrackingCache();
-                        loadTrackings(true, true);
+                        // รีเฟรชหน้าหลังจากลบสำเร็จ
+                        setTimeout(() => {
+                            location.reload();
+                        }, 1000);
                     } else {
                         showAlert('เกิดข้อผิดพลาด: ' + result.error, 'error');
                     }
